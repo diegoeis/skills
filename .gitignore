@@ -1,0 +1,22 @@
+# Private content lives in its own repo, cloned here locally
+/private/
+
+# OS / editor
+.DS_Store
+.claude/
+
+# Build output and dependencies
+dist/
+node_modules/
+.venv/
+__pycache__/
+*.pyc
+
+# Credentials: never commit, this repo is public
+.env
+.env.*
+*.key
+*.pem
+*token*.json
+*secret*
+credentials*.json
