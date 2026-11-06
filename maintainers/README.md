@@ -7,6 +7,7 @@ Tooling for working on this repo. Nothing here is a skill, plugin or prompt.
 | `hooks/` | Versioned git hooks. `pre-push` blocks sensitive data. |
 | `scripts/` | `setup.sh` (one-time setup) and `check-sensitive.sh` (sensitive-data scan). |
 | `tests/` | Tests for the hooks and scripts. |
+| `evals/<skill>/` | End-to-end evals of a skill: cases, fictional fixtures, executor and grader instructions, checker, results. |
 
 ## Setup
 
