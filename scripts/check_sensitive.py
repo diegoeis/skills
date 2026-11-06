@@ -66,7 +66,8 @@ SECRET_VALUE = re.compile(r"^[A-Za-z0-9_\-+/=.!#%^&*~]{8,}$")
 
 EMAIL = re.compile(r"\b[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\b")
 EMAIL_ALLOWED = re.compile(
-    r"(@example\.(com|org|net)$|@users\.noreply\.github\.com$|^git@github\.com$|^noreply@)", re.IGNORECASE
+    r"(@example\.(com|org|net)$|@users\.noreply\.github\.com$|^git@github\.com$|^noreply@|^x+@x+(\.x+)+$)",
+    re.IGNORECASE,
 )
 
 CPF_FMT = re.compile(r"(?<![\d.])\d{3}\.\d{3}\.\d{3}-\d{2}(?![\d-])")

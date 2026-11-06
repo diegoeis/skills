@@ -107,7 +107,7 @@ class PushGuardTest(unittest.TestCase):
     def test_clean_push_passes(self):
         self.repo.commit({
             "skills/demo/SKILL.md": "---\nname: demo\ndescription: Demo.\nauthor: Diego Eis\n---\n# Demo\n"
-                                    "Write to ~/notes or /Users/<you>/notes. Example: user" + AT + "example.com\n"
+                                    "Write to ~/notes or /Users/<you>/notes. Example: user" + AT + "example.com, format xxx" + AT + "xxx.xxx\n"
                                     "Set token: <your-token> and password = ${PASSWORD}.\n",
         }, "clean")
         result = self.repo.push()
