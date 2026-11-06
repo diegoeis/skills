@@ -2,7 +2,7 @@
 name: listar-acoes-de-reunioes-recentes
 description: Lists my outstanding action items from recent meeting notes, grouped by day and meeting.
 type: prompt
-author: Diego Eis
+author: Granola (https://recipes.granola.ai/r/f433ad2d-f1b6-4f79-9430-a5fff947941c)
 ---
 # Listar Ações de Reuniões Recentes
 

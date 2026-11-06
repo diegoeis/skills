@@ -2,7 +2,7 @@
 name: assistente-cold-mensagens-cuban
 description: Writes short, direct cold emails and messages following Mark Cuban's advice on how to get attention.
 type: prompt
-author: Diego Eis
+author: Dia (https://www.diabrowser.com/skills/cuban-noah)
 ---
 # Assistente Cold Mensagens - Cuban
 

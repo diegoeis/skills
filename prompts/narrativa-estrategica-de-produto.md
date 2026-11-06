@@ -2,7 +2,7 @@
 name: narrativa-estrategica-de-produto
 description: Turns a product strategy outline or PRD into a short, persuasive strategic narrative for the whole company.
 type: prompt
-author: https://www.reforge.com/blog/steal-these-prompts
+author: Reforge (https://www.reforge.com/blog/steal-these-prompts)
 ---
 # Narrativa Estratégica de Produto
 

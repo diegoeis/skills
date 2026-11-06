@@ -2,7 +2,7 @@
 name: prompts-para-product-managers
 description: Helps a product manager create and structure product documentation, from a TL;DR to a full PRD with deliverables and criteria.
 type: prompt
-author: Diego Eis
+author: awesome-chatgpt-prompts (https://github.com/f/awesome-chatgpt-prompts)
 ---
 # Prompts para Product Managers
 

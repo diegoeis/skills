@@ -8,6 +8,7 @@ Prompts to paste into any AI chat. No tools, scripts or install step.
 - File name: lowercase kebab-case ASCII slug of the prompt title (no accents, no leading "prompt").
 - The file starts with the YAML header below, then `# <Readable title>`, then the prompt body.
 - Keep only the current version of a prompt. No dated headings, changelogs or old versions; git keeps the history.
+- A prompt copied or adapted from elsewhere credits the source stated with it in `author:`. Never guess a source.
 - No vault-only frontmatter (`tags`, `aliases`, `created`...).
 
 ## YAML header
@@ -17,7 +18,7 @@ Prompts to paste into any AI chat. No tools, scripts or install step.
 name: <file name without .md>
 description: <what the prompt does, one sentence>
 type: prompt
-author: <original author; Diego Eis when it is his>
+author: <Diego Eis when it is his; else the original source as "Name (URL)">
 ---
 ```
 
