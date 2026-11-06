@@ -1,12 +1,12 @@
 #!/usr/bin/env bash
 # Block a push when the commits being pushed carry sensitive data:
 # private/ paths, secrets, emails, CPF/CNPJ, phones, /Users/ paths or denylist terms.
-# Installed by scripts/setup.sh (git config core.hooksPath .githooks).
+# Installed by maintainers/scripts/setup.sh (git config core.hooksPath maintainers/hooks).
 set -uo pipefail
 
 remote="$1"
 root="$(git rev-parse --show-toplevel)"
-checker="$root/scripts/check-sensitive.sh"
+checker="$root/maintainers/scripts/check-sensitive.sh"
 zero="0000000000000000000000000000000000000000"
 status=0
 

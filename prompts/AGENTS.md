@@ -24,4 +24,4 @@ author: <Diego Eis when it is his; else the original source as "Name (URL)">
 
 ## Sensitive data
 
-This repo is public. Never commit names of people or companies (public figures used as personas are fine), emails, phones, personal IDs, tokens, keys, passwords, absolute paths (`/Users/<name>/...`), project or vault addresses, or internal URLs. Use placeholders like `<company>` or `<path-to-notes>`. The pre-push guard (`scripts/check-sensitive.sh`) blocks most of this, but it does not replace a careful read.
+This repo is public. Never commit names of people or companies (public figures used as personas are fine), emails, phones, personal IDs, tokens, keys, passwords, absolute paths (`/Users/<name>/...`), project or vault addresses, or internal URLs. Use placeholders like `<company>` or `<path-to-notes>`. The pre-push guard (`maintainers/scripts/check-sensitive.sh`) blocks most of this, but it does not replace a careful read.

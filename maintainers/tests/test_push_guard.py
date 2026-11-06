@@ -1,10 +1,10 @@
-"""Tests for the pre-push guard and scripts/check-sensitive.sh.
+"""Tests for the pre-push guard and maintainers/scripts/check-sensitive.sh.
 
 Each test builds a throwaway repo with a local bare remote, copies the hook and
-scripts into it, runs scripts/setup.sh and pushes synthetic fixtures.
+scripts into it, runs maintainers/scripts/setup.sh and pushes synthetic fixtures.
 Sensitive-looking fixtures are assembled at runtime so this file stays clean.
 
-Run: python3 -m unittest discover -s tests
+Run: python3 -m unittest discover -s maintainers/tests
 """
 from __future__ import annotations
 
@@ -15,7 +15,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-REPO = Path(__file__).resolve().parent.parent
+REPO = Path(__file__).resolve().parents[2]
 AT = "@"
 
 # Synthetic values, built so the literal never appears in this file.
@@ -55,11 +55,11 @@ class GuardRepo:
 
         self.run("git", "init", "-q", "--bare", "-b", "main", str(self.remote), cwd=base)
         self.run("git", "init", "-q", "-b", "main", str(self.work), cwd=base)
-        shutil.copytree(REPO / ".githooks", self.work / ".githooks")
-        shutil.copytree(REPO / "scripts", self.work / "scripts",
+        shutil.copytree(REPO / "maintainers/hooks", self.work / "maintainers/hooks")
+        shutil.copytree(REPO / "maintainers/scripts", self.work / "maintainers/scripts",
                         ignore=shutil.ignore_patterns("__pycache__"))
         shutil.copy(REPO / ".gitignore", self.work / ".gitignore")
-        self.run("bash", "scripts/setup.sh")
+        self.run("bash", "maintainers/scripts/setup.sh")
         self.run("git", "remote", "add", "origin", str(self.remote))
         self.commit({"README.md": "# test repo\n"}, "init")
 
@@ -84,7 +84,7 @@ class GuardRepo:
         return self.run("git", "push", "-u", "origin", "HEAD:main", *extra, check=False)
 
     def check(self, *args: str) -> subprocess.CompletedProcess:
-        return self.run("bash", "scripts/check-sensitive.sh", *args, check=False)
+        return self.run("bash", "maintainers/scripts/check-sensitive.sh", *args, check=False)
 
 
 class PushGuardTest(unittest.TestCase):

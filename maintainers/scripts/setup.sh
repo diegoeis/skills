@@ -1,24 +1,24 @@
 #!/usr/bin/env bash
 # One-time (idempotent) setup for a clone of this repo:
-#   - point git at the versioned hooks in .githooks/ (pre-push sensitive-data guard)
+#   - point git at the versioned hooks in maintainers/hooks/ (pre-push sensitive-data guard)
 #   - create the external denylist file if it does not exist
 set -euo pipefail
 root="$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel)"
 cd "$root"
 
-chmod +x .githooks/* scripts/*.sh scripts/*.py
-if [ "$(git config --get core.hooksPath || true)" != ".githooks" ]; then
-  git config core.hooksPath .githooks
-  echo "setup: core.hooksPath set to .githooks"
+chmod +x maintainers/hooks/* maintainers/scripts/*.sh maintainers/scripts/*.py
+if [ "$(git config --get core.hooksPath || true)" != "maintainers/hooks" ]; then
+  git config core.hooksPath maintainers/hooks
+  echo "setup: core.hooksPath set to maintainers/hooks"
 else
-  echo "setup: core.hooksPath already .githooks"
+  echo "setup: core.hooksPath already maintainers/hooks"
 fi
 
 denylist="${EIS_SKILLS_DENYLIST:-$HOME/.config/eis-skills/denylist.txt}"
 if [ ! -f "$denylist" ]; then
   mkdir -p "$(dirname "$denylist")"
   cat > "$denylist" <<'TXT'
-# Denylist for the skills repo pre-push guard (scripts/check-sensitive.sh).
+# Denylist for the skills repo pre-push guard (maintainers/scripts/check-sensitive.sh).
 # Kept OUTSIDE the repo on purpose: it lists the names that must never be published.
 # One term per line: names of people, companies, clients, internal projects.
 # Matching is case- and accent-insensitive, whole words. Lines starting with # are ignored.
