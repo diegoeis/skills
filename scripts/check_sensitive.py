@@ -35,6 +35,7 @@ DEFAULT_DENYLIST = Path.home() / ".config" / "eis-skills" / "denylist.txt"
 ALLOWED_LINES = [
     re.compile(r"^\s*author:\s*[^:@/]+$"),
     re.compile(r'^\s*"author":\s*"[^"@/]+",?\s*$'),
+    re.compile(r'^\s*"author":\s*\{\s*"name":\s*"[^"@/]+"\s*\},?\s*$'),
 ]
 MANIFEST_NAME_LINE = re.compile(r'^\s*"name":\s*"[^"@/]+ [^"@/]+",?\s*$')
 MANIFESTS = ("marketplace.json", "plugin.json")

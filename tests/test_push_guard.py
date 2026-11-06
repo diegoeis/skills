@@ -30,6 +30,7 @@ FAKE_PASSWORD_LINE = "pass" + "word = " + '"' + "S3cr3tValue99" + '"'
 FAKE_PRIVATE_KEY = "-----" + "BEGIN RSA PRIVATE KEY" + "-----"
 DENY_TERM = "Acme Fakecorp"
 DENY_TERM_ACCENT = "Fábrica Imaginária"
+DENY_AUTHOR = "Jane Fakeauthor"
 
 
 class GuardRepo:
@@ -91,7 +92,7 @@ class PushGuardTest(unittest.TestCase):
 
     def setUp(self):
         self._tmp = tempfile.TemporaryDirectory(prefix="push-guard-")
-        self.repo = GuardRepo(Path(self._tmp.name), [DENY_TERM, DENY_TERM_ACCENT], gitleaks=self.gitleaks)
+        self.repo = GuardRepo(Path(self._tmp.name), [DENY_TERM, DENY_TERM_ACCENT, DENY_AUTHOR], gitleaks=self.gitleaks)
 
     def tearDown(self):
         self._tmp.cleanup()
@@ -106,13 +107,22 @@ class PushGuardTest(unittest.TestCase):
     # ---- pass cases
     def test_clean_push_passes(self):
         self.repo.commit({
-            "skills/demo/SKILL.md": "---\nname: demo\ndescription: Demo.\nauthor: Diego Eis\n---\n# Demo\n"
+            "skills/demo/SKILL.md": "---\nname: demo\ndescription: Demo.\nauthor: " + DENY_AUTHOR + "\n---\n# Demo\n"
                                     "Write to ~/notes or /Users/<you>/notes. Example: user" + AT + "example.com, format xxx" + AT + "xxx.xxx\n"
                                     "Set token: <your-token> and password = ${PASSWORD}.\n",
         }, "clean")
         result = self.repo.push()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("check-sensitive: clean", result.stdout + result.stderr)
+
+    def test_author_fields_allowed_but_name_elsewhere_blocked(self):
+        self.repo.commit({
+            "plugins/p/.claude-plugin/plugin.json": '{\n  "name": "p",\n  "author": { "name": "' + DENY_AUTHOR + '" }\n}\n',
+            ".claude-plugin/marketplace.json": '{\n  "owner": {\n    "name": "' + DENY_AUTHOR + '"\n  }\n}\n',
+        }, "manifests")
+        self.assertEqual(self.repo.push().returncode, 0)
+        self.repo.commit({"README.md": "Made by " + DENY_AUTHOR + ".\n"}, "prose")
+        self.assertBlocked(self.repo.push(), "denylist", "README.md:1")
 
     def test_second_push_only_checks_new_commits(self):
         self.assertEqual(self.repo.push().returncode, 0)
