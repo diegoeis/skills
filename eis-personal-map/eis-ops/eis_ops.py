@@ -20,6 +20,12 @@ project (rules/); change it there and run its scripts/sync.sh. Rules: rules.md.
   trace-check [--root DIR]...       look for traces of removed things in the plugin (default: the
                                     plugin root above this script): counter-instructions and reads of
                                     an earlier format; exit 1 when it finds any
+  note-op move|rename|delete PATH [--to PATH | --name NAME] [--queue FILE]
+                                    rename, move or delete one note: by the Obsidian CLI when the note
+                                    is in a vault and the CLI is installed (links follow, deletes go to
+                                    the trash); else by the file system. Obsidian closed: exit 4 and
+                                    nothing changes, or with --queue the op waits in FILE ("pending")
+  note-flush --queue FILE           run the ops waiting in FILE (exit 1 when one fails)
 
 The menu between plugin pages and the eis-ops/index.html launcher belong to the eis-ops skill,
 not to this script.
@@ -35,6 +41,7 @@ import plistlib
 import shutil
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 FOLDER = "eis-ops"
@@ -364,6 +371,176 @@ def trace_check(roots):
                 files=count, hits=hits)
 
 
+# ---------- notes: rename, move and delete through the Obsidian CLI ----------
+#
+# A note in an Obsidian vault is renamed, moved or deleted by the Obsidian CLI when it is installed: Obsidian
+# then updates the links to it and deletes to its trash. The CLI needs the app open and exits 0 even on an
+# error, so the result is read from the disk. No CLI, or a file outside a vault: the file system does it.
+
+QUEUE_SCHEMA = 1
+
+
+def obsidian_bin():
+    """The Obsidian CLI, or None. EIS_OPS_OBSIDIAN overrides it: a path, or "" to never use the CLI."""
+    v = os.environ.get("EIS_OPS_OBSIDIAN")
+    if v is not None:
+        return v or None
+    return shutil.which("obsidian")
+
+
+def vault_root(path):
+    """The Obsidian vault that holds path (the first folder up with .obsidian/), or None."""
+    for d in Path(os.path.abspath(os.path.expanduser(str(path)))).parents:
+        if (d / ".obsidian").is_dir():
+            return d
+    return None
+
+
+def run_obsidian(args):
+    """The CLI's output (stdout + stderr, stripped), or None when it can't run or hangs."""
+    try:
+        r = subprocess.run([obsidian_bin(), *args], capture_output=True, text=True, timeout=20)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return ((r.stdout or "") + (r.stderr or "")).strip()
+
+
+def vault_name(root):
+    """The vault's name when the app answers for it, else None (the app is closed or doesn't know it)."""
+    listed = run_obsidian(["vaults", "verbose"]) or ""
+    for line in listed.splitlines():
+        name, _, where = line.partition("\t")
+        if where and os.path.realpath(os.path.expanduser(where.strip())) == os.path.realpath(root):
+            got = run_obsidian(["vault=" + name, "vault", "info=path"]) or ""
+            if os.path.realpath(os.path.expanduser(got.splitlines()[0].strip() if got else "")) == os.path.realpath(root):
+                return name
+    return None
+
+
+def note_mode(path):
+    """How a rename, move or delete of path runs: {"mode": "cli", "vault", "root"}, {"mode": "direct"} (no CLI,
+    or not in a vault) or {"mode": "wait"} (the CLI is there but the app doesn't answer for the vault)."""
+    root = vault_root(path)
+    if root is None or not obsidian_bin():
+        return {"mode": "direct"}
+    name = vault_name(root)
+    return {"mode": "cli", "vault": name, "root": str(root)} if name else {"mode": "wait", "root": str(root)}
+
+
+def _settled(op, src, dest):
+    for _ in range(20):
+        if not src.exists() and (op == "delete" or dest.exists()):
+            return True
+        time.sleep(0.1)
+    return False
+
+
+def note_run(op, path, to=None, mode=None):
+    """Rename/move (op "move", to = the new path) or delete (op "delete") one note, as note_mode says.
+    Returns {"status": "done"|"wait"|"error", "op", "path", "to"?, "by": "cli"|"direct", "error"?}.
+    A move never overwrites: an existing destination is an error. Delete goes to Obsidian's trash."""
+    src = Path(os.path.abspath(os.path.expanduser(str(path))))
+    dest = Path(os.path.abspath(os.path.expanduser(str(to)))) if op == "move" else None
+    res = {"op": op, "path": str(src)}
+    if dest:
+        res["to"] = str(dest)
+    if op not in ("move", "delete") or (op == "move" and not to):
+        return dict(res, status="error", error="op is move (with to) or delete")
+    if not src.is_file():
+        return dict(res, status="error", error="not found")
+    if dest and dest.exists() and os.path.normcase(str(dest)) != os.path.normcase(str(src)):
+        return dict(res, status="error", error="destination exists")
+    mode = mode or note_mode(src)
+    if mode["mode"] == "wait":
+        return dict(res, status="wait", error="Obsidian doesn't answer: open it and run again")
+    if dest:
+        dest.parent.mkdir(parents=True, exist_ok=True)
+    if mode["mode"] == "direct":
+        if dest:
+            os.rename(src, dest)
+        else:
+            src.unlink()
+        return dict(res, status="done", by="direct")
+    root = Path(mode["root"])
+    args = ["vault=" + mode["vault"]]
+    if dest:
+        try:
+            rel_to = dest.relative_to(root).as_posix()
+        except ValueError:
+            return dict(res, status="error", error="destination outside the vault")
+        args += ["move", "path=" + src.relative_to(root).as_posix(), "to=" + rel_to]
+    else:
+        args += ["delete", "path=" + src.relative_to(root).as_posix()]
+    said = run_obsidian(args)
+    if said is not None and _settled(op, src, dest or src):
+        return dict(res, status="done", by="cli")
+    return dict(res, status="error", by="cli", error=(said or "the Obsidian CLI didn't run")[:300])
+
+
+def read_queue(queue):
+    try:
+        data = json.loads(Path(queue).read_text(encoding="utf-8"))
+        return [o for o in data.get("ops", []) if isinstance(o, dict)]
+    except (OSError, ValueError, AttributeError):
+        return []
+
+
+def write_queue(queue, ops):
+    q = Path(queue)
+    if not ops:
+        if q.exists():
+            q.unlink()
+        return
+    q.parent.mkdir(parents=True, exist_ok=True)
+    tmp = q.with_name(q.name + ".tmp")
+    tmp.write_text(json.dumps({"schemaVersion": QUEUE_SCHEMA, "ops": ops}, ensure_ascii=False, indent=2) + "\n",
+                   encoding="utf-8")
+    os.replace(tmp, q)
+
+
+def note_op(op, path, to=None, queue=None):
+    """note_run, but when Obsidian doesn't answer and a queue file is given, the op is added to the queue
+    (status "pending") for note_flush to run later. Use the queue in unattended runs; without it the caller
+    gets "wait" and tells the user to open Obsidian."""
+    res = note_run(op, path, to)
+    if res["status"] == "wait" and queue:
+        ops = [o for o in read_queue(queue) if not (o.get("op") == op and o.get("path") == res["path"])]
+        entry = {"op": op, "path": res["path"], "queued": time.strftime("%Y-%m-%dT%H:%M:%S")}
+        if op == "move":
+            entry["to"] = res["to"]
+        write_queue(queue, ops + [entry])
+        res = dict(res, status="pending")
+        res.pop("error", None)
+    return res
+
+
+def note_flush(queue):
+    """Run the queued ops in order. Returns {"status": "done"|"wait"|"empty", "done": [...], "gone": [...],
+    "errors": [...], "pending": n}. An op whose note is gone (the user did it) leaves the queue as "gone";
+    an op with an error stays, with its error."""
+    ops = read_queue(queue)
+    if not ops:
+        return {"status": "empty", "done": [], "gone": [], "errors": [], "pending": 0}
+    done, gone, errors, keep, waiting = [], [], [], [], False
+    for i, o in enumerate(ops):
+        if not Path(o.get("path", "")).is_file():
+            gone.append(o)
+            continue
+        r = note_run(o.get("op"), o["path"], o.get("to"))
+        if r["status"] == "wait":
+            keep += ops[i:]
+            waiting = True
+            break
+        if r["status"] == "done":
+            done.append(r)
+        else:
+            errors.append(r)
+            keep.append(dict(o, error=r.get("error")))
+    write_queue(queue, keep)
+    return {"status": "wait" if waiting else "done", "done": done, "gone": gone, "errors": errors,
+            "pending": len(keep)}
+
+
 def main():
     ap = argparse.ArgumentParser(description="eis-ops shared folder")
     sub = ap.add_subparsers(dest="cmd", required=True)
@@ -383,7 +560,39 @@ def main():
     bl.add_argument("--origin", action="append", help='origins allowed to open it (default "file://*", the pages)')
     tc = sub.add_parser("trace-check")
     tc.add_argument("--root", action="append", help="folder to scan (repeatable; default: the plugin root above this script)")
+    no = sub.add_parser("note-op")
+    no.add_argument("op", choices=["move", "rename", "delete"])
+    no.add_argument("path")
+    no.add_argument("--to", help="move: the new path (a folder ending in / keeps the file name)")
+    no.add_argument("--name", help="rename: the new file name, same folder (.md added when missing)")
+    no.add_argument("--queue", help="when Obsidian doesn't answer, add the op to this queue file instead of waiting")
+    nf = sub.add_parser("note-flush")
+    nf.add_argument("--queue", required=True)
     a = ap.parse_args()
+
+    if a.cmd == "note-op":
+        to = None
+        if a.op == "rename":
+            if not a.name:
+                out(status="error", error="rename needs --name")
+                return 2
+            to = str(Path(os.path.abspath(os.path.expanduser(a.path))).with_name(
+                a.name if a.name.lower().endswith(".md") else a.name + ".md"))
+        elif a.op == "move":
+            if not a.to:
+                out(status="error", error="move needs --to")
+                return 2
+            to = a.to
+            if a.to.endswith(("/", os.sep)) or os.path.isdir(os.path.expanduser(a.to)):
+                to = os.path.join(os.path.expanduser(a.to), os.path.basename(a.path))
+        res = note_op("delete" if a.op == "delete" else "move", a.path, to, a.queue)
+        out(**res)
+        return {"done": 0, "pending": 0, "wait": 4}.get(res["status"], 1)
+
+    if a.cmd == "note-flush":
+        res = note_flush(a.queue)
+        out(**res)
+        return 1 if res["errors"] else 0
 
     if a.cmd == "trace-check":
         roots = a.root or ([plugin_root()] if plugin_root() else [])

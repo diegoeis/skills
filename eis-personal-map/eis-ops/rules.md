@@ -1,6 +1,6 @@
 # eis-ops rules
 
-eis-ops-rules: 5
+eis-ops-rules: 6
 
 Every eis-plugins plugin keeps the user's files in one shared folder, `eis-ops/`. These rules are the same in every plugin: this file and `eis_ops.py` are copied as-is from the `eis-ops` project (`rules/`). Never edit a plugin's copy; change the source and sync.
 
@@ -102,6 +102,17 @@ A plugin's `src/` describes only what the plugin does now:
 - History (what changed, when and why) goes only in `docs/decisions.md`, outside `src/`.
 
 `trace-check` finds the usual wording of these traces, in English and Portuguese, in the `.md`, `.js`, `.py`, `.json`, `.sh` and `.html` files of the plugin (skipping `vendor/`, `node_modules/`, `__pycache__/`, `docs/` and this rules copy). It prints the hits (`file`, `line`, `text`, `pattern`) and exits with 1 when there is any. Each plugin's `pack.sh` runs `python3 src/eis-ops/eis_ops.py trace-check --root src` and refuses to package while it finds traces. A hit is fixed by rewriting the text, never by an exception.
+
+## Renaming, moving and deleting notes
+
+A plugin that renames, moves or deletes a note (a `.md` the user opens, in `eis-ops/` or elsewhere in the vault) does it with `note-op`, never with the file system directly:
+
+- `note-op move PATH --to NEW`, `note-op rename PATH --name NEW`, `note-op delete PATH`. When the note is in an Obsidian vault and the Obsidian CLI is installed, the CLI does it: Obsidian updates the links to the note and puts a deleted note in its trash. Otherwise the file system does it (`"by": "direct"`).
+- The CLI needs the app open. When Obsidian doesn't answer, nothing changes: `"status": "wait"`, exit 4. A run with the user present tells them to open Obsidian and runs again. An unattended run passes `--queue <plugin>/.state/note-ops.json`: the op waits there (`"status": "pending"`), and the plugin's next run starts with `note-flush --queue` on the same file.
+- A move never overwrites a file, and a script that moves many notes checks every destination before the first move.
+- A script imports the functions (`note_op`, `note_run`, `note_mode`, `note_flush`) from its plugin's copy of `eis_ops.py`.
+
+Internal files (`.state/`, caches, a temporary file renamed over its target to write it atomically) are not notes: the plugin handles them directly.
 
 ## Always
 
