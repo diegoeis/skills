@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "notesFolder": "",
+  "vault": true,
+  "language": "en",
+  "labels": {
+    "user_who": "Who I am",
+    "user_principles": "Principles",
+    "user_beliefs": "Beliefs",
+    "user_reasoning": "How I reason",
+    "user_rejects": "What I reject"
+  },
+  "faqsFolder": "",
+  "categories": ["work", "personal"],
+  "privacy": {
+    "blocked": []
+  },
+  "judges": {
+    "maxRounds": 2
+  }
+}

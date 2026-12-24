@@ -1,0 +1,16 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "eis-personal-map",
+  "version": "0.3.0",
+  "description": "The owner's personal map: USER.md (who I am, principles, beliefs, how I reason, what I reject) and FAQs (questions and answers, opinions included), one FAQ file per about. Other agents read it through pmap-faq --lookup.",
+  "author": {
+    "name": "Diego Eis"
+  },
+  "keywords": [
+    "personal-map",
+    "user",
+    "faq",
+    "opinions",
+    "lookup"
+  ]
+}
