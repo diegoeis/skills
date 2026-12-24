@@ -141,7 +141,7 @@ Três linhas. Nenhum veredito composto.
 
 ## 8. Decisões de implementação
 
-- Nome: `eis-writer`. O plugin vive na pasta `eis-writer/` do repositório de skills (`diegoeis/skills`); docs, regras, checks e script de validação em `maintainers/eis-writer/`. Não há empacotamento.
+- Nome: `eis-writer`. O plugin vive na pasta `eis-writer/` do repositório de skills (`diegoeis/skills`); docs, regras, invariantes e script de validação em `maintainers/eis-writer/`. Não há empacotamento.
 - Instruções de skills e agentes em inglês. Output no idioma em que o usuário escreve.
 - `DATA_ROOT` é perguntado no setup, ou vem de `userConfig.data_root` quando o host substitui. Sem default escondido.
 - Juízes (`style-judge`, `opinion-judge`) levam `omitClaudeMd: true` pra não carregar o CLAUDE.md do projeto do usuário ([Subagents › frontmatter](https://code.claude.com/docs/en/sub-agents); requer v2.1.271+).

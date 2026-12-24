@@ -10,8 +10,8 @@ O plugin escreve conteúdo com a voz do autor: tom, estilo, estrutura e opiniõe
 | --- | --- |
 | Horizonte: problema, pesquisa, princípios, workspace, skills, agentes, descartado | [`docs/PRD.md`](docs/PRD.md) |
 | Contrato de implementação (convenções, regras de design com a fonte, onde vive o estado). Leia antes de editar qualquer skill ou agente | [`rules.md`](rules.md) |
-| Checks de conformidade, um por bloco, executados por um agente que não escreveu o bloco | [`tests/`](tests/README.md) |
-| Checagens estáticas (frontmatter, YAML estrito, description, placeholders, estado, paths de máquina, versões) | [`scripts/validate.sh`](scripts/validate.sh) |
+| Invariantes (`tests/invariants.md`), julgados por um agente que não escreveu o plugin | [`tests/`](tests/README.md) |
+| Checagens estáticas (frontmatter, YAML estrito, description, estrutura, manifestos, agentes, templates, paths citados, placeholders, estado, paths de máquina, versões) | [`scripts/validate.sh`](scripts/validate.sh) |
 
 ## O que o plugin faz
 
@@ -30,6 +30,6 @@ Gerar descrição de estilo para a geração, reescrever em passes, inventar pos
 1. Ler `rules.md` e o trecho do PRD que a regra toca.
 2. Editar; skill e reference em inglês, sem nome de autor nem path de máquina.
 3. `bash maintainers/eis-writer/scripts/validate.sh` a partir da raiz do repositório (precisa passar).
-4. Rodar o check do bloco alterado (`tests/README.md` tem o prompt do juiz) e registrar a rodada no histórico de lá.
+4. Rodar o juiz de invariantes quando a alteração toca uma delas (`tests/README.md` tem o prompt) e registrar a rodada no histórico de lá.
 5. Bump de versão em `eis-writer/plugin.json` e `eis-writer/.claude-plugin/plugin.json` (sempre iguais).
 6. `maintainers/scripts/check-sensitive.sh` antes de qualquer push.

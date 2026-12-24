@@ -5,7 +5,7 @@ Regras para quem desenvolve o plugin `eis-writer`. O plano em `maintainers/eis-w
 ## Layout do repositório
 
 - `eis-writer/` (raiz do repositório) é o plugin. Só o que está aqui é distribuído. Nunca colocar docs de manutenção, planos ou arquivos locais dentro dela.
-- `maintainers/eis-writer/` guarda o plano (`docs/PRD.md`), estas regras (`rules.md`), os checks de conformidade (`tests/`) e o `scripts/validate.sh`. Não há empacotamento: o plugin é instalado direto da pasta.
+- `maintainers/eis-writer/` guarda o plano (`docs/PRD.md`), estas regras (`rules.md`), as invariantes (`tests/invariants.md`) e o `scripts/validate.sh`. Não há empacotamento: o plugin é instalado direto da pasta.
 
 ## Convenções do plugin
 
@@ -96,14 +96,14 @@ Verificadas em 2026-09-20. Em dúvida, a doc online vence este arquivo.
 
 ## Testes de conformidade
 
-Todo bloco do plugin tem um check em `maintainers/eis-writer/tests/check-NN-*.md`. Um check é executado por um agente que **não escreveu** o bloco (sub-agente limpo ou sessão separada), que lê o PRD, as regras e os arquivos sob teste e responde PASS/FAIL por item com evidência. Instruções de execução em `maintainers/eis-writer/tests/README.md`.
+`maintainers/eis-writer/tests/invariants.md` lista as propriedades que precisam continuar verdadeiras depois de qualquer reescrita. Um agente que **não escreveu** o plugin (sub-agente limpo ou sessão separada) lê as invariantes e os arquivos indicados e responde PASS/FAIL por item com evidência. Instruções em `maintainers/eis-writer/tests/README.md`. O que um script prova fica no `validate.sh`, não nas invariantes.
 
-- Quem altera um arquivo roda o check do bloco antes de considerar a alteração pronta.
-- Quem cria um bloco novo cria o check junto, nunca depois.
-- Antes de entregar uma versão: `validate.sh` (estático) e todos os checks (juiz).
+- Quem altera uma regra citada numa invariante roda o juiz antes de considerar a alteração pronta.
+- Regra nova que, se violada, quebraria usuários ou outros plugins entra em `invariants.md`; redação, datas e fatos mecânicos não entram.
+- Antes de entregar uma versão: `validate.sh` (estático) e o juiz de invariantes.
 
 ## Versionamento e validação
 
 - Versão em `eis-writer/plugin.json` (manifesto Agent Plugins) e em `eis-writer/.claude-plugin/plugin.json`, sempre iguais; bump semver a cada entrega.
-- `bash maintainers/eis-writer/scripts/validate.sh`, a partir da raiz do repositório, roda as checagens estáticas (frontmatter, YAML estrito, tamanho da description, placeholders, lugar do estado, paths de máquina, versões iguais).
+- `bash maintainers/eis-writer/scripts/validate.sh`, a partir da raiz do repositório, roda as checagens estáticas (frontmatter, YAML estrito, tamanho da description, campos de skills, agentes e manifestos, estrutura, paths citados, placeholders, lugar do estado, paths de máquina, versões iguais).
 - `maintainers/scripts/check-sensitive.sh` roda antes de qualquer push (também é o hook de pre-push do repositório).

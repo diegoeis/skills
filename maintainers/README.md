@@ -8,7 +8,7 @@ Tooling for working on this repo. Nothing here is a skill, plugin or prompt.
 | `scripts/` | `setup.sh` (one-time setup) and `check-sensitive.sh` (sensitive-data scan). |
 | `tests/` | Tests for the hooks and scripts. |
 | `evals/<skill>/` | End-to-end evals of a skill: cases, fictional fixtures, executor and grader instructions, checker, results. |
-| `eis-writer/` | Maintenance of the `eis-writer` set: `README.md`, `rules.md` (implementation contract), `docs/PRD.md`, `tests/` (agent-run conformance checks) and `scripts/validate.sh`. |
+| `eis-writer/` | Maintenance of the `eis-writer` set: `README.md`, `rules.md` (implementation contract), `docs/PRD.md`, `tests/` (invariants judged by an agent) and `scripts/validate.sh`. |
 | `eis-personal-map/` | Maintenance of the `eis-personal-map` set: `README.md` (rules), `docs/spec-v0.1.md`, `docs/decisions.md`. Its evals, with `check_map.py` (structural checker of a workspace), are in `evals/eis-personal-map/`. |
 
 ## Setup
