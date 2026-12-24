@@ -29,7 +29,7 @@ From the request, take:
 - **Topic**: what the text is about.
 - **Author's position**: whatever the user said they think about the topic, and why. Used as given, never extended.
 - **Snippet**: lines the user marked as the opening (`--snippet`, a quoted passage introduced as "começa assim", or similar). Prose explaining the topic is not a snippet.
-- **Brief**: a file of `ideation/briefs/` named with `--brief` or in prose. A path that does not exist or holds no brief: stop with `STATUS: BLOCKED` naming the path. Its `topic` is the topic and its `channel` the channel, unless the request names another (an empty `channel` and none in the request: a long-form text with no limit); its `Author's position` section is the author's position, as if stated in the request; its `Outline` sets the order of the piece; its `Sources` are the only sources the piece cites, linked inline as the brief gives them; what its `Open gaps` lists stays out of the piece.
+- **Brief**: a file of `ideation/briefs/` named with `--brief` or in prose. A path that does not exist or holds no brief: stop with `STATUS: BLOCKED` naming the path. Its `topic` is the topic and its `channel` the channel, unless the request names another (an empty `channel` and none in the request: a long-form text with no limit); its `Author's position` section is the author's position, as if stated in the request; its `Outline` sets the order of the piece; its `Sources` are the only material the piece draws on, named or linked only as `../../references/authorship.md` says; what its `Open gaps` lists stays out of the piece.
 
 The user asks to discuss before writing ("vamos discutir antes de escrever"), or has no topic yet: do not generate. Follow the `writer-ideate` skill (its `SKILL.md` is `../writer-ideate/SKILL.md`, relative to this skill's folder) with the request's topic and sources, and come back to Step 2 with the brief it saves when the author asks for the text. Several pieces in one request ("dois artigos"): run Steps 2–3 once per piece, each with its own slug and file.
 
@@ -51,7 +51,7 @@ Read `../../references/prompt-assembly.md` now and follow it. In short, one prom
 
 Positions: read `../../references/personal-map.md` and run `pmap-faq --lookup <topic> --type opinion --user` (the eis-personal-map plugin's skill) before assembling the block. The draft defends only what the author said in the request and what that lookup returns. The plugin is not installed, the skill is unavailable, or it finds nothing: that is the same as no position — the text takes no stance, generation continues, and Step 5 adds a one-line note. Never read the author's personal-map files directly and never invent a position.
 
-The piece is the author's own, even when the request follows research of talks, podcasts or articles: ideas the author adopts from them become first-person claims, argued with the author's reasoning and examples. It is never structured as commentary on the sources (no section per source, no "X says Y"); a source or framework name appears at most as a brief parenthetical. When the author asks for the piece with no citation of the source ("autoral, sem citações da fonte"), also drop the speaker's, company's and product's names, the source's proprietary numbers and the references list, and swap the source's example for a neutral hypothetical from the author's own domain, with no client data.
+Sources: read `../../references/authorship.md`. The piece is the author's own: every idea taken from a source is written as the author's claim, and by default no source is named, quoted, linked or agreed with. A source is cited only when the author asks for it, as that reference says.
 
 ## Step 3 — Generate once
 
@@ -62,10 +62,10 @@ When the session's own model is the generator (no separate completion call), wri
 Then, in this order, the only edits allowed (two, plus a third with a brief):
 
 1. **Humanizer pass (bounded).** Run the `humanizer` skill over the draft, restricted to tells that `voice/corrections.md` also rejects, or tells at a rate no author sustains on purpose:
-   - Always fix: the "não X, mas Y" / "not X but Y" family, especially split across two sentences; chatbot residue; decorative bold; dashes as the universal connector; stock AI vocabulary; staged-reveal openers and any sentence whose only job is to announce what comes next; unsupported market claims ("almost nobody does X", "most teams get stuck"); decorative bold closers and one-line closers that restate the paragraph; more than about two standalone one-line paragraphs (merge the weaker ones); awkward parenthetical questions; jargon from another language when the piece's language has a plain equivalent (keep the terms the author uses themselves).
+   - Always fix: any sentence that breaks `../../references/authorship.md` ("Fulano diz exatamente isso e eu concordo", "é o que Ciclano ensina nesse artigo", a name or link of a source the author did not ask to cite): rewrite it as the author's claim, with no attribution; the "não X, mas Y" / "not X but Y" family, especially split across two sentences; chatbot residue; decorative bold; dashes as the universal connector; stock AI vocabulary; staged-reveal openers and any sentence whose only job is to announce what comes next; unsupported market claims ("almost nobody does X", "most teams get stuck"); decorative bold closers and one-line closers that restate the paragraph; more than about two standalone one-line paragraphs (merge the weaker ones); awkward parenthetical questions; jargon from another language when the piece's language has a plain equivalent (keep the terms the author uses themselves).
    - Rate rule: more than two occurrences of the same construction in one piece, even an authorized one, cut down to one or two, keep the strongest.
    - Never touch constructions that the samples use, at the rate the samples use them. Spelling and grammar habits the samples show stay as they are; mention them in one line instead.
-   - No facts, numbers, names, links or claims added or dropped.
+   - No facts, numbers, names, links or claims added or dropped, except the source names, links and attributions that `authorship.md` keeps out.
 2. **Length fit.** Count the characters of the body. Over the limit: cut whole sentences or paragraphs, weakest first, until it fits, as `channel-limits.md` says. No rewording.
 3. **Trace cut (only with a brief).** Reread every sentence and drop any that is not traceable to the positions block (the brief's `Thesis`, `Author's position`, the author's answers in `Objections`, and the lookup entries) or one of the brief's `Sources` (motive disclaimers, predictions, asides about what matters to the reader, closers that extend the thesis). The cut can hollow a section out: count the sections again afterwards. A section left thin stays thin and is named in Step 5; the author fills it in the edit round. Never pad it with reasoning the author did not give.
 
@@ -130,7 +130,7 @@ Each round edits the draft file in place: one piece, one file, no `-v2`. Read th
 - Mix sample sets, or pick samples by topic.
 - Summarize or describe the samples or the corrections in the prompt, or put the author's fingerprint in it or use it to edit the draft.
 - Invent a position the author did not state in the request or in the personal map, or read the personal map's files instead of using the lookup.
-- Structure the piece as commentary on its sources.
+- Structure the piece as commentary on its sources, or name, quote, link or agree with a source the author did not ask to cite.
 - Write a point a brief lists in `Open gaps`, or cite a source a brief does not list.
 - Record a voice correction the author did not confirm, or record a change of content as a voice correction.
 - Save the eval report, or read an earlier one.

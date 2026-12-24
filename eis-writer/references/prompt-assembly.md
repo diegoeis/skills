@@ -49,11 +49,11 @@ Two sources, both introduced as "the author's positions on this topic, with the 
 - **The request.** Whatever the author said in the request about what they think and why, as they said it.
 - **The personal map.** The entries and the USER items that `pmap-faq --lookup <topic> --type opinion --user` returns for the topic. See `personal-map.md` for the call, what comes back and how the three parts are ordered in the block.
 
-The draft defends these positions with this reasoning and may cite these references. Where the request and an entry disagree, the request wins (it is the more recent statement).
+The draft defends these positions with this reasoning. References the author gave are material for the argument; whether the draft names or links them follows `authorship.md`. Where the request and an entry disagree, the request wins (it is the more recent statement).
 
 Entries are input for thinking, never prose to paste. Reciting an entry almost verbatim is a rejection that repeats: restate the idea inside the piece's own argument; two or three entries braided together beat one entry restated.
 
-With a brief (`writer-create --brief`), its `Author's position` stands for the request and is the whole position: an entry adds nothing the brief does not say (no example, list of roles or company case taken from the entry's older text, even when the brief names that entry; an entry rewritten on the day of the discussion can still carry sentences from before it). The lookup only confirms the brief and flags a divergence in the report. The block also carries the brief's `Thesis`, its `Sources` (the only references the draft may cite) and its `Objections` with the author's answers. The brief's `Outline` goes into [6] as the order of the piece, with the points of `Open gaps` named as left out.
+With a brief (`writer-create --brief`), its `Author's position` stands for the request and is the whole position: an entry adds nothing the brief does not say (no example, list of roles or company case taken from the entry's older text, even when the brief names that entry; an entry rewritten on the day of the discussion can still carry sentences from before it). The lookup only confirms the brief and flags a divergence in the report. The block also carries the brief's `Thesis`, its `Sources` (the only material the draft may draw on, cited only when the brief says `Citar no texto: sim`) and its `Objections` with the author's answers. The brief's `Outline` goes into [6] as the order of the piece, with the points of `Open gaps` named as left out.
 
 Neither source has anything on the topic — including when eis-personal-map is not installed or finds nothing: generation continues, and the block says so explicitly ("the author has not stated a position on this topic; do not take one"). The draft then describes, reports or asks, and never argues a stance. The plugin never fills the gap with a plausible position.
 
@@ -63,7 +63,7 @@ The opening sentences the author wrote for this piece, if they gave any. Wang et
 
 ### [6] Continuation instruction
 
-One short instruction: continue the text in the same voice as the samples, defend the positions given, respect the guardrails, and produce a complete piece for the channel named. When the channel has a character limit (`channel-limits.md`), state it as a hard cap in characters with spaces, aiming at 85–95% of it. Nothing else: no persona, no "you are a skilled writer", no restatement of the style.
+One short instruction: continue the text in the same voice as the samples, defend the positions given as the author's own claims, respect the guardrails, and produce a complete piece for the channel named. Add the authorship line from `authorship.md`: by default, "write every idea as the author's own; do not name, quote, link or agree with any source"; when the author asked to cite, name which sources to link inline and say they back the author's claims and never speak in the text. When the channel has a character limit (`channel-limits.md`), state it as a hard cap in characters with spaces, aiming at 85–95% of it. Nothing else: no persona, no "you are a skilled writer", no restatement of the style.
 
 ## What never enters the prompt
 

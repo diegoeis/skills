@@ -19,6 +19,8 @@ status: brief
 
 ## Sources
 
+Citar no texto: {não, the default: the piece names and links no source | sim, when the author asked for citations}
+
 {One bullet per source the piece relies on: title, link or path, what it says that the piece uses. A number carries what it measures and its period or cutoff.}
 
 ## Objections

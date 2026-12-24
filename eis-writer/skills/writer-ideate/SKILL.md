@@ -79,9 +79,9 @@ When the author picks an option, or says what to change in it, follow `../../ref
 
 Then write the brief from `templates/brief.md` to `ideation/briefs/<today>-<slug>.md`, with `today` read from the system date at this moment (a long session can cross midnight) (create `ideation/briefs/` if missing). Never overwrite a brief: when the name is taken, add `-2`, `-3`…
 
-- `Thesis` says the piece is the author's own argument and that external authors and cases are short support, never the spine. The author had to ask for this when the discussion was built around the source article.
+- `Thesis` says the piece is the author's own argument (`../../references/authorship.md`): ideas taken from the sources are written as the author's claims. The author had to ask for this when the discussion was built around the source article.
 - `Author's position` holds only what the author said in the discussion, in their words (dictation typos fixed), plus the personal-map entries the author accepted as part of it, each with its `file#heading`. Nothing the model inferred.
-- `Sources` lists every source the brief relies on: link or path, what it says that the piece uses, and, for a number, what it measures and its period.
+- `Sources` opens with `Citar no texto: não` (the default) or `sim` when the author asked the piece to cite (`../../references/authorship.md`), then lists every source the brief relies on: link or path, what it says that the piece uses, and, for a number, what it measures and its period.
 - `Open gaps` lists what the author left unanswered. The piece leaves those points out.
 - No bare `<` or `>` in the brief outside code spans: Markdown renderers read them as an HTML tag and stop rendering the rest of the file. Write a placeholder or a comparison in braces (`{objectID}`, `{maior que}`).
 

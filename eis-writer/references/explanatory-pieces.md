@@ -14,4 +14,4 @@ Extra rules for a piece whose job is to teach, on top of `writer-create`. They c
 - Research before writing: official documentation plus independent sources (papers, surveys, real repositories). Say plainly what was and was not checked.
 - Facts of a tutorial come from official documentation read now; the author's stance comes from the brief or the request. Flag in the reply any position that is not in the author's own words, for the author to confirm.
 - Research the author pastes (a chat-assistant summary, say) is a lead, not a source: open each primary link, keep only the numbers and claims the page states, and drop (and report) the rest. A rule quoted from a repository must exist in the current file; otherwise paraphrase what the file does say.
-- Link every source inline at its first mention in the body and keep the references list at the end; a list at the end alone is not enough.
+- The research backs the facts; the piece names or links it only as `authorship.md` says. When the author asked to cite, link every cited source inline at its first mention and keep the references list at the end; a list at the end alone is not enough.

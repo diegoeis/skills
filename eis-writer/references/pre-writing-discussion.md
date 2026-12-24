@@ -19,7 +19,7 @@ Followed by `writer-ideate` (Step 4) once the author picks a theme, and so also 
 - Answers often arrive dictated by voice, with transcription errors. Restate what you understood as a numbered list, say it was corrected from dictation, and ask the author to repeat any sentence that stays unclear instead of guessing.
 - When the author answers a different question from the one asked, restate the question in one concrete sentence with examples of an answer. An abstract label ("accept the intensity", "real cost") is what could not be answered.
 - "Say nothing about the company" is total: no company name, no "where I work", and no fact about the company taken from an earlier draft or note, even one the author wrote. Keep only the general opinion behind the fact.
-- "External data only as a reference" means one verified source linked inline plus the references list, subordinate to the author's argument; the podcast or guest that seeded the idea is not mentioned at all.
+- Ask whether the piece cites its sources (`authorship.md`); the default is no. "External data only as a reference" is a yes for one verified source linked inline plus the references list, subordinate to the author's argument; the podcast or guest that seeded the idea is not mentioned at all. The answer goes in the brief's `Sources` as `Citar no texto`.
 
 ## Revision rounds
 
