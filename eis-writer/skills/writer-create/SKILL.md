@@ -33,6 +33,14 @@ From the request, take:
 
 The user asks to discuss before writing ("vamos discutir antes de escrever"), or has no topic yet: do not generate. Follow the `writer-ideate` skill (its `SKILL.md` is `../writer-ideate/SKILL.md`, relative to this skill's folder) with the request's topic and sources, and come back to Step 2 with the brief it saves when the author asks for the text. Several pieces in one request ("dois artigos"): run Steps 2–3 once per piece, each with its own slug and file.
 
+Some requests are not a generation from samples, or carry extra rules. Read the reference when the request is one of these:
+
+- Text the author dictates, block by block, into a document they are already writing: `../../references/dictated-blocks.md`, followed instead of Steps 2 to 5.
+- A source text turned into the author's own arguments for an internal discussion, not a publishable piece: `../../references/argument-notes.md`, followed instead of Steps 2 to 5.
+- A message sent in the author's name (Slack, email, WhatsApp): a normal generation, plus `../../references/short-messages.md`.
+- A piece that teaches a concept, standard or practice: a normal generation, plus `../../references/explanatory-pieces.md`.
+- An image or diagram for a piece: `../../references/article-diagrams.md`.
+
 Read `../../references/channel-limits.md` and resolve the **character limit** and the **sample set** from the channel. Never ask which channel; never stop because the channel is not in `config.json`.
 
 Compute `slug` from the topic (kebab-case, short), `channel` as a kebab-case slug of the channel named (`linkedin`, `x`, `slack`; `texto` when none), and `today` from the system date.
@@ -43,7 +51,7 @@ Read `../../references/prompt-assembly.md` now and follow it. In short, one prom
 
 Positions: read `../../references/personal-map.md` and run `pmap-faq --lookup <topic> --type opinion --user` (the eis-personal-map plugin's skill) before assembling the block. The draft defends only what the author said in the request and what that lookup returns. The plugin is not installed, the skill is unavailable, or it finds nothing: that is the same as no position — the text takes no stance, generation continues, and Step 5 adds a one-line note. Never read the author's personal-map files directly and never invent a position.
 
-The piece is the author's own, even when the request follows research of talks, podcasts or articles: ideas the author adopts from them become first-person claims, argued with the author's reasoning and examples. It is never structured as commentary on the sources (no section per source, no "X says Y"); a source or framework name appears at most as a brief parenthetical.
+The piece is the author's own, even when the request follows research of talks, podcasts or articles: ideas the author adopts from them become first-person claims, argued with the author's reasoning and examples. It is never structured as commentary on the sources (no section per source, no "X says Y"); a source or framework name appears at most as a brief parenthetical. When the author asks for the piece with no citation of the source ("autoral, sem citações da fonte"), also drop the speaker's, company's and product's names, the source's proprietary numbers and the references list, and swap the source's example for a neutral hypothetical from the author's own domain, with no client data.
 
 ## Step 3 — Generate once
 
@@ -54,12 +62,12 @@ When the session's own model is the generator (no separate completion call), wri
 Then, in this order, the only edits allowed (two, plus a third with a brief):
 
 1. **Humanizer pass (bounded).** Run the `humanizer` skill over the draft, restricted to tells that `voice/corrections.md` also rejects, or tells at a rate no author sustains on purpose:
-   - Always fix: the "não X, mas Y" / "not X but Y" family, especially split across two sentences; chatbot residue; decorative bold; dashes as the universal connector; stock AI vocabulary.
+   - Always fix: the "não X, mas Y" / "not X but Y" family, especially split across two sentences; chatbot residue; decorative bold; dashes as the universal connector; stock AI vocabulary; staged-reveal openers and any sentence whose only job is to announce what comes next; unsupported market claims ("almost nobody does X", "most teams get stuck"); decorative bold closers and one-line closers that restate the paragraph; more than about two standalone one-line paragraphs (merge the weaker ones); awkward parenthetical questions; jargon from another language when the piece's language has a plain equivalent (keep the terms the author uses themselves).
    - Rate rule: more than two occurrences of the same construction in one piece, even an authorized one, cut down to one or two, keep the strongest.
-   - Never touch constructions that the samples use, at the rate the samples use them.
+   - Never touch constructions that the samples use, at the rate the samples use them. Spelling and grammar habits the samples show stay as they are; mention them in one line instead.
    - No facts, numbers, names, links or claims added or dropped.
 2. **Length fit.** Count the characters of the body. Over the limit: cut whole sentences or paragraphs, weakest first, until it fits, as `channel-limits.md` says. No rewording.
-3. **Trace cut (only with a brief).** Reread every sentence and drop any that is not traceable to the positions block (the brief's `Thesis`, `Author's position`, the author's answers in `Objections`, and the lookup entries) or one of the brief's `Sources` (motive disclaimers, predictions, asides about what matters to the reader, closers that extend the thesis).
+3. **Trace cut (only with a brief).** Reread every sentence and drop any that is not traceable to the positions block (the brief's `Thesis`, `Author's position`, the author's answers in `Objections`, and the lookup entries) or one of the brief's `Sources` (motive disclaimers, predictions, asides about what matters to the reader, closers that extend the thesis). The cut can hollow a section out: count the sections again afterwards. A section left thin stays thin and is named in Step 5; the author fills it in the edit round. Never pad it with reasoning the author did not give.
 
 Save to `drafts/<today>-<slug>.md`. The channel goes in the frontmatter, never in the file name. When that name is taken by another piece (the same topic for another channel), add `-2`, `-3`…
 
@@ -101,6 +109,8 @@ Add one more line only when it applies:
 
 - No position from the request and nothing from the personal map on the topic: say the text does not take a stance, and say the position can be recorded with `pmap-faq` (eis-personal-map). Say in the same line when the lookup was impossible because the plugin is not installed.
 - A position came from the request or from a brief's `Author's position` (beyond the entries the lookup returned): say it was used but not saved, and point to `pmap-faq` to record it.
+- With a brief: the sections the trace cut left thin, and any sentence that joins two of the author's statements.
+- A step could not run as described (the `humanizer` skill is not installed, the judge model could not be overridden): say which, in one line. Never imply a check ran when it did not.
 
 With `--eval`, the report from `eval-report.md` follows. Then stop: no summary of the draft, no offer to regenerate, no suggested edits. When the voice is off, the author says what is off or sends their own version, and the next section applies.
 
@@ -108,7 +118,7 @@ Several pieces: print each body with its own path line, then the extra lines onc
 
 ## Edits the author asks for after delivery
 
-Each round edits the draft file in place: one piece, one file, no `-v2`. Text the author dictates goes in verbatim. Apply only what was asked (see "Revision rounds" in `pre-writing-discussion.md`). Before changing the file, copy it as it is to `drafts/.before-edit.md`: the correction below needs the text from before the round. Delete that copy when the round ends, after the correction step below is done or when there is nothing to record. No copy outlives its round. A new file is written only when the author asks to keep both versions.
+Each round edits the draft file in place: one piece, one file, no `-v2`. Read the file again right before changing it: the author may have edited it in their own editor since you wrote it, and a stale copy overwrites their change. When the author asks to read the piece, show the body from the file verbatim, never a summary. Text the author dictates goes in verbatim. Apply only what was asked (see "Revision rounds" in `pre-writing-discussion.md`). Before changing the file, copy it as it is to `drafts/.before-edit.md`: the correction below needs the text from before the round. Delete that copy when the round ends, after the correction step below is done or when there is nothing to record. No copy outlives its round. A new file is written only when the author asks to keep both versions.
 
 **Record what the author corrected about the voice.** After applying a round, decide what it changed: how the text reads (voice, tone, style, structure) or what it says (a position, an argument, a fact, a cut of material). For how it reads, follow the `writer-calibrate` skill (its `SKILL.md` is `../writer-calibrate/SKILL.md`, relative to this skill's folder) from its Step 2, with `drafts/.before-edit.md` as the draft (and the slug of the real draft in the heading) and, as the correction, the author's words or the text they dictated. It regenerates nothing and records only what the author confirms. For what it says, record nothing; when it is a position, add one line pointing to `pmap-faq` (eis-personal-map).
 

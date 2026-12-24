@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 1,
+  "notesFolder": "{{VAULT}}",
+  "vault": true,
+  "language": "pt-BR",
+  "labels": {
+    "user_who": "Quem sou",
+    "user_principles": "Princípios",
+    "user_beliefs": "Crenças",
+    "user_reasoning": "Como raciocino",
+    "user_rejects": "O que rejeito"
+  },
+  "faqsFolder": "",
+  "categories": [
+    "work",
+    "personal"
+  ],
+  "privacy": {
+    "blocked": [
+      "Cliente Delta"
+    ]
+  },
+  "judges": {
+    "maxRounds": 2
+  }
+}

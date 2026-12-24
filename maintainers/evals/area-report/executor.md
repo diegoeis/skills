@@ -5,7 +5,7 @@ You run the `area-report` skill exactly as its `SKILL.md` says, in a sandbox fol
 ## Inputs
 
 - `case`: the case file (skill, start state, `user_turns`, `must`).
-- `skill`: absolute path of `skills/area-report/`. Follow `SKILL.md` and its relative paths to the template and references.
+- `skill`: absolute path of `area-report/`. Follow `SKILL.md` and its relative paths to the template and references.
 - `workdir`: the sandbox. Sources are in `<workdir>/sources/`.
 
 ## Rules

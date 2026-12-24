@@ -19,7 +19,7 @@ if [ ! -f "$denylist" ]; then
   mkdir -p "$(dirname "$denylist")"
   cat > "$denylist" <<'TXT'
 # Denylist for the skills repo pre-push guard (maintainers/scripts/check-sensitive.sh).
-# Kept OUTSIDE the repo on purpose: it lists the names that must never be published.
+# Kept OUTSIDE the repo on purpose: it lists YOUR names (people, companies, clients) that must never be published.
 # One term per line: names of people, companies, clients, internal projects.
 # Matching is case- and accent-insensitive, whole words. Lines starting with # are ignored.
 TXT
@@ -29,5 +29,5 @@ else
 fi
 
 if ! command -v gitleaks >/dev/null 2>&1; then
-  echo "setup: WARNING gitleaks not installed; secrets are checked by regex only (brew install gitleaks)." >&2
+  echo "setup: WARNING gitleaks not installed; secrets are checked by regex only (see https://github.com/gitleaks/gitleaks)." >&2
 fi

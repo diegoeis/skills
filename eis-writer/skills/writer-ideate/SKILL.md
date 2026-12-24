@@ -48,7 +48,7 @@ Rank them:
 2. Then the engagement numbers read in a source (points, comments, reactions). State a number only when it was read in the source; never estimate one.
 3. Then the most recent.
 
-Drop any option whose angle the author already published (`use: published`). A close but different angle stays, with one line saying which published piece it is near.
+Drop any option whose angle the author already published (`use: published`), or already has as a draft in `drafts/` or a brief in `ideation/briefs/`. A close but different angle stays, with one line saying which piece it is near. When the author wants a piece that teaches rather than argues, offer angles from the author's own seeds first: unfinished drafts and briefs, ideas parked in their notes, a technique they described recently, a published part one with no sequel.
 
 For each option, run the positions lookup of `../../references/personal-map.md` (`pmap-faq --lookup <option> --type opinion`), one per option, and compare each entry's answer with the claim each source makes. The verdict is one of:
 
@@ -67,20 +67,25 @@ Show the options as a numbered list. Each one carries:
 - the sources, each with its link or path and, in a few words, the claim it makes;
 - `Sua posição`: the verdict on the sources' claim, the entry's question, and a short quote of the answer (at most ~25 words) that backs the verdict. When the sources of one option take different sides, one verdict per source.
 
+Open the items behind each option before showing it, and say per option which part was read (only the title, the public part of a paid post) and when a source gave no engagement number. After the options, a short "limits of the reading" list: paid posts read in part, sources not opened, themes dropped because the author already published the angle.
+
+"Look for other themes" asks for a fresh set from items of the same sources not used yet (older ones included). Repeat none of the earlier options, open the new items first, and say when a set leans on one source or on older posts.
+
 Then stop and wait for the author's pick. Nothing is written to disk in this step.
 
 ## Step 4 — Close the brief
 
-When the author picks an option, or says what to change in it, follow `../../references/pre-writing-discussion.md` for the picked theme, with the sources already read as its source material. It ends with the author confirming the outline or closing the gaps.
+When the author picks an option, or says what to change in it, follow `../../references/pre-writing-discussion.md` for the picked theme, with the sources already read as its source material. It ends with the author confirming the outline or closing the gaps. In the turn right after the pick, bring: the source in bullets; the data found (global and local, each with what it measures and its caveat; figures seen only in a search snippet marked as not verified); the author's recorded positions with `file#heading`; and numbered objections as concrete questions. A recorded position that seems to contradict the source is objection 1: ask whether the author keeps, changes or limits it. After the answers, show the thesis assembled from the author's own sentences for confirmation, the outline, and the numbered open points. The usual ones: the author's definition of a term differs from the source's (a reader can call it a strawman), an example that does not connect to the thesis yet, the closing and what the reader should do, whether the company may be named, the channel.
 
-Then write the brief from `templates/brief.md` to `ideation/briefs/<today>-<slug>.md` (create `ideation/briefs/` if missing). Never overwrite a brief: when the name is taken, add `-2`, `-3`…
+Then write the brief from `templates/brief.md` to `ideation/briefs/<today>-<slug>.md`, with `today` read from the system date at this moment (a long session can cross midnight) (create `ideation/briefs/` if missing). Never overwrite a brief: when the name is taken, add `-2`, `-3`…
 
-- `Author's position` holds only what the author said in the discussion, in their words, plus the personal-map entries the author accepted as part of it, each with its `file#heading`. Nothing the model inferred.
+- `Thesis` says the piece is the author's own argument and that external authors and cases are short support, never the spine. The author had to ask for this when the discussion was built around the source article.
+- `Author's position` holds only what the author said in the discussion, in their words (dictation typos fixed), plus the personal-map entries the author accepted as part of it, each with its `file#heading`. Nothing the model inferred.
 - `Sources` lists every source the brief relies on: link or path, what it says that the piece uses, and, for a number, what it measures and its period.
 - `Open gaps` lists what the author left unanswered. The piece leaves those points out.
 - No bare `<` or `>` in the brief outside code spans: Markdown renderers read them as an HTML tag and stop rendering the rest of the file. Write a placeholder or a comparison in braces (`{objectID}`, `{maior que}`).
 
-Print the path of the brief and one line: `Próximo passo: /writer-create --brief <path>`. Do not generate the piece.
+Print the absolute path of the brief, that it is the only file `writer-create --brief` reads, what stayed out of it, and one line: `Próximo passo: /writer-create --brief <path>`. Do not generate the piece.
 
 ## Privacy
 
@@ -93,4 +98,4 @@ Local sources can hold other people's data (mentoring notes, meeting notes, mess
 - State an engagement number it did not read in a source, or describe a source it could not open.
 - Put a position in the brief that the author did not state or accept.
 - Write anything to disk before the author picks an option, or overwrite a brief.
-- Edit `sources.md`. The author edits it; this skill only reads it.
+- Edit `sources.md` on its own. The author edits it; this skill only reads it, and changes it only when the author asks in the request to add a source (`../../references/ideation-sources.md`).

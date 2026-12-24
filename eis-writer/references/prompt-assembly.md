@@ -51,7 +51,9 @@ Two sources, both introduced as "the author's positions on this topic, with the 
 
 The draft defends these positions with this reasoning and may cite these references. Where the request and an entry disagree, the request wins (it is the more recent statement).
 
-With a brief (`writer-create --brief`), its `Author's position` stands for the request, and the block also carries the brief's `Thesis`, its `Sources` (the only references the draft may cite) and its `Objections` with the author's answers. The brief's `Outline` goes into [6] as the order of the piece, with the points of `Open gaps` named as left out.
+Entries are input for thinking, never prose to paste. Reciting an entry almost verbatim is a rejection that repeats: restate the idea inside the piece's own argument; two or three entries braided together beat one entry restated.
+
+With a brief (`writer-create --brief`), its `Author's position` stands for the request and is the whole position: an entry adds nothing the brief does not say (no example, list of roles or company case taken from the entry's older text, even when the brief names that entry; an entry rewritten on the day of the discussion can still carry sentences from before it). The lookup only confirms the brief and flags a divergence in the report. The block also carries the brief's `Thesis`, its `Sources` (the only references the draft may cite) and its `Objections` with the author's answers. The brief's `Outline` goes into [6] as the order of the piece, with the points of `Open gaps` named as left out.
 
 Neither source has anything on the topic — including when eis-personal-map is not installed or finds nothing: generation continues, and the block says so explicitly ("the author has not stated a position on this topic; do not take one"). The draft then describes, reports or asks, and never argues a stance. The plugin never fills the gap with a plausible position.
 

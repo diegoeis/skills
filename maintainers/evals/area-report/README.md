@@ -1,6 +1,6 @@
 # Evals
 
-End-to-end tests of the `area-report` skill (`skills/area-report/`), run by an executor agent and graded by a different agent. **Run all cases after any change in `skills/area-report/`; a change is done only when every case passes.**
+End-to-end tests of the `area-report` skill (`area-report/` at the repo root), run by an executor agent and graded by a different agent. **Run all cases after any change in `area-report/`; a change is done only when every case passes.**
 
 ```
 evals/
@@ -20,7 +20,7 @@ All fixture data is fictional.
 For each case, in parallel when the host can:
 
 1. Create a fresh `<workdir>` (temp dir). Copy into `<workdir>/sources/` the fixtures the case's `start:` names (all of `fixtures/sources/` unless it says otherwise).
-2. **Execute**: spawn an executor agent with `executor.md`, the case file, the absolute path of `skills/area-report/` and `<workdir>`. It returns a transcript.
+2. **Execute**: spawn an executor agent with `executor.md`, the case file, the absolute path of `area-report/` and `<workdir>`. It returns a transcript.
 3. **Check** (when a report was written): `python3 maintainers/evals/area-report/check_report.py <report> --lang pt-BR --teams "Atendimento,Logística"` (add `--blank` for case 01).
 4. **Grade**: spawn a **different** grader agent with `grader.md`, the case file, the transcript, the check output and `<workdir>`.
 5. Write all verdicts to `results/<date>.md`: case → verdict → lowest score, then each failing case's blocking items and fixes.

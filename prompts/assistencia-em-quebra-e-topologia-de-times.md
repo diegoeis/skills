@@ -33,7 +33,7 @@ author: Diego Eis
 - Objetivos estratégicos e de futuro da empresa, trazendo mais informações sobre mercado
 
 **Nome:** `organizational-design`
-**References:**
+**References** (plano de arquivos de apoio; não vêm neste repositório, crie os seus se quiser usar como skill):
 - `team-topologies.md` - 4 tipos de times e padrões de interação
 - `platform-thinking.md` - Conceitos de plataforma, APIs internas
 - `business-model-canvas.md` - Uso do BMC para divisão organizacional

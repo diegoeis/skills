@@ -43,9 +43,11 @@ Spawn `correction-writer` with the draft path and the correction: `edited`, the 
 
 ## Step 4 — Confirm and save
 
+Before showing the pairs, check yourself whether a new correction contradicts an existing entry of `voice/corrections.md`, and put that question to the author with the two possible readings. When the author says the new rule replaces the old one, copy `corrections.md` to the session's scratch folder (not part of the workspace), remove the old entry whole (the only edit this skill ever makes to an existing entry, and only on the author's word), and say what else that entry carried so the author can ask for it back.
+
 Show the pairs. For each, the author confirms, edits the explanation, or discards. Discard silently anything the author says is not a style matter (if they say "the problem is the argument, not the style", point to `pmap-faq` and do not save it as a voice correction).
 
-Append each confirmed pair to `voice/corrections.md` under a heading `## <today> — <channel> — <draft slug>`, in the template's format. Update `updated` and `entries` in the frontmatter. Never modify or reorder existing entries.
+Append each confirmed pair to `voice/corrections.md` under a heading `## <today> — <channel> — <draft slug>`, in the template's format. Update `updated` and `entries` in the frontmatter; set `entries` by counting the real entries (the entry-format example inside the template's comment also matches the heading pattern, so a plain regex count is one too high). Never modify or reorder existing entries.
 
 The draft itself is not changed: its frontmatter is the finished piece's, and its `status` belongs to the author.
 
@@ -62,8 +64,8 @@ voice/corrections.md agora tem 9 entradas. Elas entram em toda geração futura 
 ## What this skill never does
 
 - Save a correction the author did not confirm in this run.
-- Write anywhere outside `voice/` and the temp file of Step 3.
+- Write anywhere outside `voice/`, the temp file of Step 3 and the scratch copy of Step 4.
 - Record a position of the author, here or anywhere else. Positions are the author's personal map, written with `pmap-faq`.
-- Summarize, dedupe or reorder `corrections.md`.
+- Summarize, dedupe or reorder `corrections.md`, or remove an entry the author did not say to replace.
 - Infer a position from the author's edit of a draft. An edit is a voice signal; a position comes from the author saying it.
 - Regenerate the draft. Calibration records; `writer-create` writes.

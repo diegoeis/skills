@@ -1,0 +1,30 @@
+{
+  "schemaVersion": 1,
+  "faqsFolder": "",
+  "questions": [
+    {
+      "faq": "FAQ - Reuniões.md",
+      "about": "Reuniões",
+      "question": "Quando uma reunião vale a pena?",
+      "type": "opinion",
+      "heading": "Quando uma reunião vale a pena?",
+      "sources": 2
+    },
+    {
+      "faq": "FAQ - Reuniões.md",
+      "about": "Reuniões",
+      "question": "Como eu encerro uma reunião?",
+      "type": "how-to",
+      "heading": "Como eu encerro uma reunião?",
+      "sources": 1
+    },
+    {
+      "faq": "FAQ - Trabalho remoto.md",
+      "about": "Trabalho remoto",
+      "question": "O trabalho remoto reduz a qualidade das decisões?",
+      "type": "opinion",
+      "heading": "O trabalho remoto reduz a qualidade das decisões?",
+      "sources": 1
+    }
+  ]
+}

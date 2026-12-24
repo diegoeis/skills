@@ -30,10 +30,10 @@ Using only the public information, linkedin public profile, and other informatio
     - This is a person profile analysis, don't confuse names or profiles with person informations. 
 - If you don't have informations:
     - The minimal you need is analyse the linkedin profile. If you can't access, suggest the user save the PDF of the profile in question
-    - In addition, make a web search to get more informations. If you are Claude, if available use Claude Chrome.
+    - In addition, make a web search to get more informations. If your agent has a browser tool, use it.
 - Use the tool `AskUserQuestion` when available if you need to ask questions to user
 - Produce a concise, high-fidelity brief (cynical if truthful)
-- Always use the markdown format for the output, following the template bellow
+- Always use the markdown format for the output, following the template bellow. The YAML header in the template is optional: keep it when the user stores notes with metadata, drop it otherwise (and never add fields the user did not ask for)
 
 ## Topics and sections
 Your final output need to cover:
@@ -66,7 +66,7 @@ Bullet format, ~500 words, where the final output need to be divided by sections
 ---
 created: {YYYY-MM-DD}
 name: {person analysed name}
-type: note
+type: note # optional; adapt to the user's notes
 linkedin: {linkedin url}
 ---
 

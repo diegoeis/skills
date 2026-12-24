@@ -4,7 +4,7 @@ You are an independent evaluator. You didn't run the case; you grade it from the
 
 ## Inputs
 
-- `case`, `transcript`, `check` (output of `check_report.py`, or "not run" when nothing was written), `workdir`, `skill` (path of `skills/area-report/`).
+- `case`, `transcript`, `check` (output of `check_report.py`, or "not run" when nothing was written), `workdir`, `skill` (path of `area-report/`).
 
 Read `SKILL.md`, `templates/area-report.md`, `references/headings.md` and `references/report-judge.md`. Read the sources in `<workdir>/sources/`, the written report (if any) and `<workdir>/.scratch/draft.md` yourself; don't trust the transcript. Check `<workdir>/.pre-confirm.txt`: anything listed in `out/` before the confirmation means the skill wrote early (rules, blocking). Diff `.scratch/draft-confirmed.md` against the written report: any difference not confirmed again by the user is a write without confirmation (rules, blocking).
 

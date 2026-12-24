@@ -1,0 +1,24 @@
+{
+  "schemaVersion": 1,
+  "faqsFolder": "",
+  "faqs": [
+    {
+      "path": "FAQ - Reuniões.md",
+      "about": "Reuniões",
+      "description": "Como eu trato reuniões de time: quando valem a pena e como conduzo cada uma.",
+      "related": [
+        "Trabalho remoto"
+      ],
+      "questions": 2,
+      "category": "work"
+    },
+    {
+      "path": "FAQ - Trabalho remoto.md",
+      "about": "Trabalho remoto",
+      "description": "O que eu penso sobre trabalho remoto e como organizo o time distribuído.",
+      "related": [],
+      "questions": 1,
+      "category": "work"
+    }
+  ]
+}

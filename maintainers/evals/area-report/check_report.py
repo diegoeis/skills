@@ -2,14 +2,14 @@
 """Structural check of an area-report file.
 
 Usage: check_report.py REPORT --lang pt-BR [--teams "A,B"] [--blank]
-Reads src/references/headings.md, checks the numbered headings in order,
+Reads area-report/references/headings.md, checks the numbered headings in order,
 the team subsections under 4.1, that no section is empty and, unless --blank,
 that every footnote reference resolves. Prints OK or the problems; exit 1 on problems.
 """
 import argparse, re, sys
 from pathlib import Path
 
-HEADINGS = Path(__file__).resolve().parents[3] / "skills/area-report/references/headings.md"
+HEADINGS = Path(__file__).resolve().parents[3] / "area-report/references/headings.md"
 ORDER = [("##", "1.", "summary"), ("###", "1.1", "cycle-objectives"), ("###", "1.2", "wins"),
          ("###", "1.3", "risks"), ("###", "1.4", "next-priorities"), ("##", "2.", "numbers"),
          ("###", "2.1", "indicators"), ("###", "2.2", "team-performance"), ("##", "3.", "how-we-worked"),
