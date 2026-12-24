@@ -35,6 +35,7 @@ The settings are found automatically (`--settings <file>` overrides). If any com
 - Titles can contain invisible characters (e.g. a non-breaking space). Retyping the H1 by hand fails `check` with "YAML/H1 differ". Copy the header from the context file programmatically (slice between `<<<HEADER\n` and `HEADER>>>`), or byte-diff it when `check` fails.
 - Don't edit the `.eis-meeting-sync/` folder next to the notes: the script manages the queue there.
 - Never print or repeat the API keys in the settings file.
+- Dedup is by `<source>_id` only. A history import into the source tool (e.g. a Granola export into Anarlog) gives old meetings new IDs, so meetings inside `lookback_days` that already have a note get queued again. Before such an import, set `lookback_days` to 0 (eis-meeting-setup `--lookback-days 0`) or pause the scheduled job. After it, run `precheck` + `pending` and check for meetings that already have a note under the old source. Then restore the lookback.
 
 ## Final answer
 
