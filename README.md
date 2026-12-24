@@ -8,9 +8,10 @@ AI skills and prompts for product, design, writing and team management work, by 
 | [`profile-analysis/`](profile-analysis/) | Skill: profile analysis of a person from public information. |
 | [`eis-writer/`](eis-writer/) | Set of skills that write in the author's voice, from theme research to the draft. |
 | [`eis-personal-map/`](eis-personal-map/) | Set of skills that keep the owner's personal map (USER.md and FAQs with their opinions) and answer other agents through `pmap-faq --lookup`. |
+| [`eis-meeting-sync/`](eis-meeting-sync/) | Set of two skills (setup + sync) that turn recorded meetings (Granola or Anarlog) into Markdown notes and transcripts, in any folder and with any agent. |
 | [`prompts/`](prompts/) | Prompts to paste into any AI chat. |
 
-To use a skill, copy its folder into your agent's skills folder. For a set like `eis-writer/` or `eis-personal-map/`, copy the whole folder: its skills share `references/` and `agents/`.
+To use a skill, copy its folder into your agent's skills folder. For a set like `eis-writer/` or `eis-personal-map/`, copy the whole folder: its skills share `references/` and `agents/`. For `eis-meeting-sync/`, copy both folders in its `skills/` side by side (see its README).
 
 Each skill says what it needs (tools, services, language). Read them, take only what helps, and adapt it to your workflow.
 

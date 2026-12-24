@@ -1,0 +1,17 @@
+{
+ "id": "not_abc",
+ "title": "PM Sync - Roadmap",
+ "web_url": "https://notes.granola.ai/d/0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e",
+ "created_at": "2026-10-29T18:10:00Z",
+ "calendar_event": {"scheduled_start_time": "2026-10-29T15:00:00-03:00", "scheduled_end_time": "2026-10-29T15:30:00-03:00"},
+ "attendees": [{"name": "Eu Mesmo", "email": "me@example.com"}, {"name": "Ana", "email": "ana@example.com"}],
+ "private_notes_markdown": "- ver prazo\n",
+ "summary_markdown": "Resumo da fonte",
+ "transcript": [
+  {"text": "Oi", "start_time": "2026-10-29T18:00:01Z", "speaker": {"source": "microphone", "attribution": "me"}},
+  {"text": "tudo bem?", "speaker": {"source": "microphone", "attribution": "me"}},
+  {"text": "Sim", "speaker": {"source": "speaker", "attribution": "them", "name": "Ana Lima"}},
+  {"text": "Ok", "speaker": {"source": "speaker", "attribution": "them"}},
+  {"text": "Hm", "speaker": {"source": "speaker", "diarization_label": "Speaker B"}}
+ ]
+}

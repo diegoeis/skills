@@ -1,0 +1,14 @@
+{
+  "GRANOLA_API_KEY": "",
+  "source": "",
+  "transcripts_folder": "transcripts",
+  "template": "templates/meet.md",
+  "instructions": "",
+  "link_style": "markdown",
+  "people_notes_folder": "",
+  "my_name": "",
+  "owner_email": "",
+  "lookback_days": 4,
+  "timezone": "",
+  "anarlog_cli": ""
+}

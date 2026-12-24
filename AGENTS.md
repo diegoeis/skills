@@ -8,7 +8,7 @@ Everything here must be shareable and usable by other people: nothing may be tie
 
 ## Layout
 
-- Skills sit at the repo root (`area-report/`, `profile-analysis/`, `eis-writer/`, `eis-personal-map/`); `SKILL.md` frontmatter must be valid YAML.
-- A skill set with its own maintenance folder (`maintainers/<set>/`) has rules there: read them before editing it. For `eis-writer`, run `bash maintainers/eis-writer/scripts/validate.sh` before delivering a change; for `eis-personal-map`, run its evals in `maintainers/evals/eis-personal-map/`.
+- Skills sit at the repo root (`area-report/`, `profile-analysis/`, `eis-writer/`, `eis-personal-map/`, `eis-meeting-sync/`); `SKILL.md` frontmatter must be valid YAML.
+- A skill set with its own maintenance folder (`maintainers/<set>/`) has rules there: read them before editing it. For `eis-writer`, run `bash maintainers/eis-writer/scripts/validate.sh` before delivering a change; for `eis-personal-map`, run its evals in `maintainers/evals/eis-personal-map/`; for `eis-meeting-sync`, run its tests in `maintainers/eis-meeting-sync/tests/`.
 - `prompts/` has its own conventions in `prompts/AGENTS.md`.
 - `maintainers/` is tooling (hooks, scripts, tests, evals), not content; see `maintainers/README.md`.
