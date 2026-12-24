@@ -4,6 +4,7 @@
   "transcripts_folder": "transcripts",
   "template": "templates/meet.md",
   "instructions": "",
+  "template_rules": [],
   "link_style": "markdown",
   "people_notes_folder": "",
   "my_name": "",

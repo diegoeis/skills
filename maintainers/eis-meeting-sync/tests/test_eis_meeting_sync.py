@@ -70,6 +70,8 @@ class Adapters(unittest.TestCase):
         self.assertEqual(g.transcript_body(m["transcript"], "Eu Mesmo"),
                          "**Eu Mesmo:** Oi tudo bem?\n\n**Ana Lima:** Sim\n\n**Participante:** Ok\n\n**Speaker B:** Hm")
         self.assertNotIn("ambiguous", m)
+        self.assertEqual(m["folders"], ["Produto"])
+        self.assertEqual(granola.normalize({**fixture("granola_note.json"), "folder_membership": None})["folders"], [])
 
     def test_granola_ambiguous(self):
         n = fixture("granola_note.json")
@@ -93,6 +95,8 @@ class Adapters(unittest.TestCase):
             (None, True, "Oi, tudo bem?"), ("Ana Lima", False, "Sim."),
             ("Speaker 2", False, "Concordo. Eu também"), (None, False, "fim")])
         self.assertEqual(m["transcript"][0]["ts"], 1.0)
+        self.assertEqual(m["folders"], ["Times/Design"])
+        self.assertEqual(anarlog.normalize({**fixture("anarlog_export.json"), "folder_path": None})["folders"], [])
 
     def test_anarlog_welcome_is_not_recorded(self):
         m = anarlog.normalize(fixture("anarlog_welcome.json"))
@@ -187,6 +191,41 @@ class Helpers(unittest.TestCase):
         # template without description: no description required
         h2 = "---\na: 1\n---\n\n# T\n"
         self.assertEqual(g.check_note(h2 + body, h2, secs), [])
+
+
+class TemplateRules(unittest.TestCase):
+    CFG = {"_notes": "/v", "template": "templates/meet.md", "instructions": "", "template_rules": [
+        {"title_contains": "Mentoria", "template": "templates/mentoring.md"},
+        {"folder": "Clientes", "template": "templates/client.md", "instructions": "rules/client.md"},
+        {"title_contains": "sync", "folder": "Times", "template": "templates/team.md"},
+        {"template": "templates/never.md"}]}
+
+    def pick(self, title, folders=()):
+        r = g.pick_rule(self.CFG, {"title": title, "folders": list(folders)})
+        return r and r["template"]
+
+    def test_first_match_wins_and_conditions_combine(self):
+        self.assertEqual(self.pick("Sessão de mentoria - Exemplo"), "templates/mentoring.md")  # case-insensitive
+        self.assertEqual(self.pick("Mentoria com cliente", ["Clientes"]), "templates/mentoring.md")  # order
+        self.assertEqual(self.pick("Kickoff", ["clientes/Norte"]), "templates/client.md")  # subfolder
+        self.assertIsNone(self.pick("Kickoff", ["Clientes Antigos"]))  # not a parent folder
+        self.assertEqual(self.pick("Sync semanal", ["Times/Design"]), "templates/team.md")  # both conditions
+        self.assertIsNone(self.pick("Sync semanal", []))
+        self.assertIsNone(self.pick("Planejamento"))  # no rule, and a rule without conditions never matches
+        self.assertIsNone(g.pick_rule({**self.CFG, "template_rules": []}, {"title": "Mentoria"}))
+
+    def test_instructions_of_a_rule(self):
+        with tempfile.TemporaryDirectory() as d:
+            cfg = {**self.CFG, "_notes": d}
+            mentoring, client = self.CFG["template_rules"][:2]
+            default = os.path.join(d, "templates", "meet.instructions.md")
+            self.assertEqual(g.instructions_path(cfg), default)
+            self.assertEqual(g.instructions_path(cfg, mentoring), default)  # no own file: the default's
+            own = os.path.join(d, "templates", "mentoring.instructions.md")
+            os.makedirs(os.path.dirname(own))
+            open(own, "w").close()
+            self.assertEqual(g.instructions_path(cfg, mentoring), own)
+            self.assertEqual(g.instructions_path(cfg, client), os.path.join(d, "rules", "client.md"))
 
 
 def fake_source(meetings):
@@ -347,6 +386,65 @@ class Precheck(TempHome):
         r, _, _ = self.run_precheck({"k": meeting("abcdef12-xx", "Nova")})
         self.assertTrue(r["pending"][0]["note_path"].endswith("Nova (abcdef12) - 2026-12-22.md"))
         self.assertEqual(g.read(clash), "mine")
+
+    def test_template_rule_picks_the_note_template(self):
+        tpl = os.path.join(self.notes, "templates")
+        open(os.path.join(tpl, "mentoring.md"), "w").write(
+            '---\ntags:\n  - meet/mentoring\ndatabase: "[[mentoring.base]]"\ntype: mentoring\npeople:\n'
+            '  - "{{person-name}}"\ncreated: 2025-01-01\n---\n\n# {{person-name}} - Mentoria\n\n'
+            '## Contexto\n{{x}}\n\n## Próximos passos\n{{y}}\n')
+        # already synced with the rule's type: never recreated
+        open(os.path.join(self.notes, "Mentoria antiga - 2026-12-20.md"), "w").write(
+            "---\ntype: mentoring\ngranola_id: old-m\n---\n# Mentoria antiga\n")
+        cfg = self.write_settings(**{**{k: self.cfg[k] for k in ("source", "my_name", "owner_email", "timezone",
+                                                                 "link_style", "people_notes_folder")},
+                                     "template_rules": [{"title_contains": "mentoria", "template": "templates/mentoring.md"}]})
+        meetings = {"k1": meeting("m-1", "Sessão de Mentoria - Exemplo"), "k2": meeting("n-1", "Planejamento"),
+                    "k3": meeting("old-m", "Mentoria antiga")}
+        r, _, _ = self.run_precheck(meetings, cfg)
+        self.assertEqual((r["already_synced"], sorted(p["id"] for p in r["pending"])), (1, ["m-1", "n-1"]))
+        meta = {i: json.loads(g.read(os.path.join(self.state, "pending", f"{i}.json"))) for i in ("m-1", "n-1")}
+        self.assertEqual(meta["m-1"]["sections"], ["## Contexto", "## Próximos passos"])
+        self.assertEqual(meta["m-1"]["template"], os.path.join(tpl, "mentoring.md"))
+        self.assertEqual(meta["n-1"]["sections"], ["## Resumo", "## Assuntos", "## Análise"])  # default template
+        h = meta["m-1"]["header"]
+        self.assertIn("type: mentoring", h)
+        self.assertIn('database: "[[mentoring.base]]"', h)
+        self.assertIn('people:\n  - "[[Ana Lima]]"\ncreated: 2026-12-22\n', h)
+        # hasPart and the dedupe keys are appended when the rule's template lacks them
+        self.assertTrue(h.split("\n---")[0].endswith(
+            'hasPart: "[[Sessão de Mentoria - Exemplo - 2026-12-22 - transcript]]"\n'
+            "granola_id: m-1\ngranola_url: https://notes.example/d/m-1"))
+        self.assertNotIn("description:", h)
+        ctx = g.read(os.path.join(self.state, "pending", "m-1.md"))
+        self.assertIn("## Instruções de escrita\n- Resumo: curto.", ctx)  # no own instructions: the default's
+        self.assertIn("## Contexto\n{{x}}", ctx)
+        # the transcript is the same for every template: tags and database of the default template
+        tr = g.read(r["transcripts_created"][0] if "Mentoria" in r["transcripts_created"][0] else r["transcripts_created"][1])
+        self.assertIn("tags:\n  - meet/transcript\n  - work/acme\ndatabase: \"[[meet.base]]\"", tr)
+        self.assertNotIn("mentoring", tr)
+        self.assertIn('isPartOf: "[[Sessão de Mentoria - Exemplo - 2026-12-22]]"', tr)
+        # check uses the rule's sections; an own instructions file is used when it exists
+        body = "\n".join(s + "\n" + "texto " * 50 for s in meta["m-1"]["sections"])
+        open(meta["m-1"]["note_path"], "w").write(h + body)
+        with contextlib.redirect_stdout(io.StringIO()):
+            self.assertEqual(g.check(cfg, "m-1"), 0)
+        open(os.path.join(tpl, "mentoring.instructions.md"), "w").write("- Contexto: quem pediu ajuda.\n")
+        r2, _, _ = self.run_precheck({"k4": meeting("m-2", "Mentoria 2")}, cfg)
+        self.assertIn("m-2", [p["id"] for p in r2["pending"]])
+        self.assertIn("## Instruções de escrita\n- Contexto: quem pediu ajuda.",
+                      g.read(os.path.join(self.state, "pending", "m-2.md")))
+
+    def test_template_rule_by_folder(self):
+        open(os.path.join(self.notes, "templates", "client.md"), "w").write("---\ntype: client-meet\nhasPart:\n---\n# X\n\n## Pedido\n")
+        cfg = self.write_settings(source="granola", timezone="America/Sao_Paulo",
+                                  template_rules=[{"folder": "Clientes", "template": "templates/client.md"}])
+        r, _, _ = self.run_precheck({"k": meeting("c-1", "Kickoff", folders=["Clientes/Norte"]),
+                                     "j": meeting("c-2", "Kickoff 2", folders=[])}, cfg)
+        meta = {p["id"]: json.loads(g.read(os.path.join(self.state, "pending", f"{p['id']}.json"))) for p in r["pending"]}
+        self.assertEqual(meta["c-1"]["sections"], ["## Pedido"])
+        self.assertIn("type: client-meet\nhasPart: ", meta["c-1"]["header"])
+        self.assertIn("type: meet", meta["c-2"]["header"])
 
     def test_write_new_refuses_existing(self):
         p = os.path.join(self.tmp, "x.md")
@@ -583,6 +681,47 @@ class Setup(TempHome):
         run_setup(["--notes-folder", self.notes, "--source", "anarlog", "--no-pointer"], self.ANAR)
         self.assertTrue(os.path.exists(self.settings))
         self.assertFalse(os.path.exists(g.pointer_path()))
+
+    def test_template_rules_add_replace_remove_and_validate(self):
+        run_setup(["--notes-folder", self.notes, "--source", "anarlog"], self.ANAR)
+        tpl = os.path.join(self.notes, "templates")
+        open(os.path.join(tpl, "mentoring.md"), "w").write("---\ntype: mentoring\n---\n# M\n\n## Contexto\n")
+        rc, out, _ = run_setup(["--rule-title-contains", "Mentoria", "--rule-template", "templates/mentoring.md"], self.ANAR)
+        self.assertEqual((rc, out["changed"]), (0, ["template_rules"]))
+        self.assertEqual(out["template_rules"], [{"rule": 1, "title_contains": "Mentoria",
+                                                  "template": os.path.join(tpl, "mentoring.md"),
+                                                  "sections": ["## Contexto"],
+                                                  "instructions": os.path.join(tpl, "meet.instructions.md")}])
+        # same conditions: replaced in place; new conditions: appended; nothing else touched
+        run_setup(["--rule-title-contains", "Mentoria", "--rule-template", "templates/mentoring.md",
+                   "--rule-instructions", "templates/meet.instructions.md"], self.ANAR)
+        rc, out, _ = run_setup(["--rule-folder", "Clientes", "--rule-template", "templates/missing.md"], self.ANAR)
+        rules = json.loads(g.read(self.settings))["template_rules"]
+        self.assertEqual(rules, [{"title_contains": "Mentoria", "template": "templates/mentoring.md",
+                                  "instructions": "templates/meet.instructions.md"},
+                                 {"folder": "Clientes", "template": "templates/missing.md"}])
+        self.assertEqual(rc, 1)
+        self.assertIn(f"template rule 2: template not found: {os.path.join(tpl, 'missing.md')}", out["problems"])
+        self.assertFalse(os.path.exists(os.path.join(tpl, "missing.md")))  # no example copied for a rule
+        rc, out, _ = run_setup(["--remove-rule", "2"], self.ANAR)
+        self.assertEqual((rc, len(json.loads(g.read(self.settings))["template_rules"])), (0, 1))
+        rc, out, _ = run_setup(["--show"], self.ANAR)
+        self.assertEqual(out["settings_values"]["template_rules"][0]["title_contains"], "Mentoria")
+        for argv, frag in ((["--remove-rule", "5"], "there are 1 rules"),
+                           (["--rule-template", "templates/mentoring.md"], "needs --rule-title-contains"),
+                           (["--rule-folder", "X"], "need --rule-template")):
+            rc, out, _ = run_setup(argv, self.ANAR)
+            self.assertEqual(rc, 1)
+            self.assertIn(frag, out["problems"][0])
+        self.assertEqual(len(json.loads(g.read(self.settings))["template_rules"]), 1)  # bad flags write nothing
+        # rules edited by hand are validated too
+        data = json.loads(g.read(self.settings))
+        data["template_rules"] = [{"template": "templates/mentoring.md"}, {"title_contains": "x", "tpl": "y"}]
+        json.dump(data, open(self.settings, "w"))
+        rc, out, _ = run_setup([], self.ANAR)
+        joined = " | ".join(out["problems"])
+        for frag in ("rule 1: needs title_contains or folder", "rule 2: unknown keys tpl", "rule 2: needs template"):
+            self.assertIn(frag, joined)
 
     def test_bad_flags_rejected(self):
         for argv in (["--source", "zoom"], ["--link-style", "html"]):

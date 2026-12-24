@@ -3,6 +3,7 @@
  "title": "PM Sync - Roadmap",
  "web_url": "https://notes.granola.ai/d/0f1e2d3c-4b5a-4968-8778-695a4b3c2d1e",
  "created_at": "2026-10-29T18:10:00Z",
+ "folder_membership": [{"id": "fol_test1", "object": "folder", "name": "Produto", "parent_folder_id": null}],
  "calendar_event": {"scheduled_start_time": "2026-10-29T15:00:00-03:00", "scheduled_end_time": "2026-10-29T15:30:00-03:00"},
  "attendees": [{"name": "Eu Mesmo", "email": "me@example.com"}, {"name": "Ana", "email": "ana@example.com"}],
  "private_notes_markdown": "- ver prazo\n",

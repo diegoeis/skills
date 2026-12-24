@@ -106,6 +106,7 @@ def normalize(note):
          "start": cal.get("scheduled_start_time") or "", "end": cal.get("scheduled_end_time") or "",
          "created_at": note.get("created_at") or "",
          "url": f"https://notes.granola.ai/d/{uuid}" if uuid else "",
+         "folders": [f["name"] for f in note.get("folder_membership") or [] if f.get("name")],
          "participants": [{"name": (a.get("name") or "").strip(), "email": (a.get("email") or "").strip()}
                           for a in note.get("attendees") or []],
          "manual_notes": (note.get("private_notes_markdown") or "").strip(),

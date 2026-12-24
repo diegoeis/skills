@@ -15,9 +15,12 @@ Commands:
   setup --notes-folder P [--source granola|anarlog] [--transcripts-folder F] [--template P]
         [--instructions P] [--link-style markdown|wikilink] [--people-notes-folder F]
         [--my-name N] [--owner-email E] [--lookback-days N] [--timezone TZ] [--no-pointer]
+        [--rule-template P (--rule-title-contains T | --rule-folder F)... [--rule-instructions P]]
+        [--remove-rule N]
       Create the settings from the example (never overwritten), apply the flags, write the
       pointer, chmod 600 the file (where the OS supports it) and validate. Without --notes-folder it edits the
-      settings already found.
+      settings already found. --rule-* adds a template rule (or replaces the rule with the same
+      conditions); --remove-rule N removes rule N (1-based, as listed in `template_rules`).
   setup --show   Settings path, values (API keys masked) and detected tools. Writes nothing.
   precheck       Fetch recent meetings from the source, write missing transcripts, queue the
                  meetings whose note is missing. Last line is {"wakeAgent": false} when there
@@ -27,7 +30,8 @@ Commands:
 
 The agent only writes the note body. Listing, dedupe by <source>_id, file names, YAML, links and
 the transcript happen here. The note structure comes from the template ("## " headings) and the
-writing rules from the instructions file next to it.
+writing rules from the instructions file next to it. `template_rules` (first match wins) picks
+another template for a meeting by its title or its folder in the source tool.
 """
 import argparse
 import json
@@ -141,9 +145,48 @@ def template_path(cfg):
     return resolve(cfg, cfg["template"])
 
 
-def instructions_path(cfg):
-    rel = cfg.get("instructions") or re.sub(r"\.md$", "", cfg["template"]) + ".instructions.md"
-    return resolve(cfg, rel)
+def sibling_instructions(template):
+    return re.sub(r"\.md$", "", template) + ".instructions.md"
+
+
+def instructions_path(cfg, rule=None):
+    """Writing rules of the default template, or of a rule: the rule's `instructions`, else the
+    file next to the rule's template, else the default template's instructions."""
+    if rule:
+        if rule.get("instructions"):
+            return resolve(cfg, rule["instructions"])
+        own = resolve(cfg, sibling_instructions(rule["template"]))
+        if os.path.exists(own):
+            return own
+    return resolve(cfg, cfg.get("instructions") or sibling_instructions(cfg["template"]))
+
+
+# ---------- template rules ----------
+
+RULE_CONDITIONS = ("title_contains", "folder")
+
+
+def rule_matches(rule, meeting):
+    """Every condition in the rule must hold (case-insensitive). title_contains: substring of the
+    title. folder: one of the meeting's folders in the source tool, or a parent of it ("A" also
+    matches "A/B"). A rule without conditions never matches."""
+    conds = [c for c in RULE_CONDITIONS if rule.get(c)]
+    if not conds:
+        return False
+    if rule.get("title_contains") and rule["title_contains"].casefold() not in (meeting.get("title") or "").casefold():
+        return False
+    if rule.get("folder"):
+        want = rule["folder"].strip("/").casefold()
+        have = [f.strip("/").casefold() for f in meeting.get("folders") or [] if f]
+        if not any(f == want or f.startswith(want + "/") for f in have):
+            return False
+    return True
+
+
+def pick_rule(cfg, meeting):
+    """The first template rule that matches the meeting, or None (default template)."""
+    return next((r for r in cfg.get("template_rules") or [] if isinstance(r, dict) and r.get("template")
+                 and rule_matches(r, meeting)), None)
 
 
 def load_state(cfg):
@@ -288,6 +331,7 @@ def template_list(yaml, key):
 
 
 def transcript_yaml(tpl_yaml, date, source, sid, url, note_link):
+    """Transcript YAML; tpl_yaml is always the default template (a template rule changes the note only)."""
     lines = [f"created: {date}", "type: transcript", f"isPartOf: {yq(note_link)}"]
     if url:
         lines.append(f"{source}_url: {url}")
@@ -496,6 +540,7 @@ def validate(cfg):
     rep["template"] = {"path": tpl, "sections": sections, "instructions": ins if os.path.exists(ins) else None}
     if not sections:
         rep["problems"].append(f"template has no '## ' headings: {tpl}")
+    rep["template_rules"] = validate_rules(cfg, rep["problems"])
     if rep["copied"]:
         rep["edit"] = ("example template copied; edit its '## ' headings (note structure) and the "
                        "instructions file (writing rules) to taste")
@@ -526,6 +571,69 @@ def validate(cfg):
     return rep
 
 
+def validate_rules(cfg, problems):
+    """One line per template rule (no example copied: a rule points at a template the user owns)."""
+    rules = cfg.get("template_rules")
+    if rules in (None, ""):
+        return []
+    if not isinstance(rules, list):
+        problems.append("template_rules must be a list")
+        return []
+    out = []
+    for n, r in enumerate(rules, 1):
+        if not isinstance(r, dict):
+            problems.append(f"template rule {n} must be an object")
+            continue
+        unknown = sorted(set(r) - set(RULE_CONDITIONS) - {"template", "instructions"})
+        if unknown:
+            problems.append(f"template rule {n}: unknown keys {', '.join(unknown)}")
+        if not any(r.get(c) for c in RULE_CONDITIONS):
+            problems.append(f"template rule {n}: needs {' or '.join(RULE_CONDITIONS)}")
+        if not r.get("template"):
+            problems.append(f"template rule {n}: needs template")
+            continue
+        tpl = resolve(cfg, r["template"])
+        line = {"rule": n, **{c: r[c] for c in RULE_CONDITIONS if r.get(c)}, "template": tpl}
+        if not os.path.exists(tpl):
+            problems.append(f"template rule {n}: template not found: {tpl}")
+        else:
+            line["sections"] = template_sections(split_front_matter(read(tpl))[1])
+            if not line["sections"]:
+                problems.append(f"template rule {n}: template has no '## ' headings: {tpl}")
+        ins = instructions_path(cfg, r)
+        if r.get("instructions") and not os.path.exists(ins):
+            problems.append(f"template rule {n}: instructions not found: {ins}")
+        line["instructions"] = ins if os.path.exists(ins) else None
+        out.append(line)
+    return out
+
+
+def edit_rules(rules, args):
+    """Apply --remove-rule / --rule-* to a copy of the rules. Returns (rules, problem or None)."""
+    rules = [dict(r) if isinstance(r, dict) else r for r in rules or []]
+    if args.remove_rule is not None:
+        if not 1 <= args.remove_rule <= len(rules):
+            return rules, f"--remove-rule {args.remove_rule}: there are {len(rules)} rules"
+        rules.pop(args.remove_rule - 1)
+    conds = {c: getattr(args, "rule_" + c) for c in RULE_CONDITIONS if getattr(args, "rule_" + c)}
+    if args.rule_template is None:
+        if conds or args.rule_instructions:
+            return rules, "--rule-title-contains/--rule-folder/--rule-instructions need --rule-template"
+        return rules, None
+    if not conds:
+        return rules, "--rule-template needs --rule-title-contains or --rule-folder"
+    new = {**conds, "template": args.rule_template}
+    if args.rule_instructions:
+        new["instructions"] = args.rule_instructions
+    same = [i for i, r in enumerate(rules) if isinstance(r, dict)
+            and {c: r.get(c) for c in RULE_CONDITIONS if r.get(c)} == conds]
+    if same:
+        rules[same[0]] = new
+    else:
+        rules.append(new)
+    return rules, None
+
+
 FLAGS = {"transcripts_folder": str, "template": str, "instructions": str, "link_style": str,
          "people_notes_folder": str, "my_name": str, "owner_email": str, "lookback_days": int, "timezone": str}
 
@@ -539,6 +647,11 @@ def parse_setup_args(argv):
     for key, typ in FLAGS.items():
         p.add_argument("--" + key.replace("_", "-"), dest=key, type=typ,
                        **({"choices": LINK_STYLES} if key == "link_style" else {}))
+    p.add_argument("--rule-template", help="add a template rule: template for the meetings that match")
+    p.add_argument("--rule-title-contains", dest="rule_title_contains", help="rule condition: text in the title")
+    p.add_argument("--rule-folder", help="rule condition: folder of the meeting in the source tool")
+    p.add_argument("--rule-instructions", help="rule: writing rules (default: next to the rule's template)")
+    p.add_argument("--remove-rule", type=int, help="remove template rule N (1-based)")
     return p.parse_args(argv)
 
 
@@ -576,6 +689,12 @@ def setup(argv, settings_flag=None):
     raw = json.loads(read(path))
     before = {**DEFAULTS, **raw}
     flags = {k: getattr(args, k) for k in FLAGS if getattr(args, k) is not None}
+    rules, rule_problem = edit_rules(raw.get("template_rules", DEFAULTS["template_rules"]), args)
+    if rule_problem:
+        emit({"ok": False, "settings": path, "problems": [rule_problem]})
+        return 1
+    if rules != raw.get("template_rules", DEFAULTS["template_rules"]):
+        flags["template_rules"] = rules
     # never switch silently: an explicit --source wins, then the configured one, then the only tool found
     choice = args.source or raw.get("source") or (found[0] if len(found) == 1 else "")
     new = {**DEFAULTS, **raw, **flags, "source": choice}
@@ -616,9 +735,18 @@ def precheck(cfg):
     state = load_state(cfg)
     src, zone, style = sources.get(cfg["source"]), tz(cfg), cfg["link_style"]
     cache = state["cache"].setdefault(src.NAME, {})
-    tpl_yaml, tpl_body = split_front_matter(read(template_path(cfg)))
-    ipath = instructions_path(cfg)
-    instructions = read(ipath) if os.path.exists(ipath) else ""
+    default_yaml = split_front_matter(read(template_path(cfg)))[0]  # transcripts always use it
+    templates = {}
+
+    def template_for(meeting):
+        """(path, yaml, body, instructions) of the template the first matching rule picks, else the default."""
+        rule = pick_rule(cfg, meeting)
+        path = resolve(cfg, rule["template"]) if rule else template_path(cfg)
+        ipath = instructions_path(cfg, rule)
+        if (path, ipath) not in templates:
+            y, b = split_front_matter(read(path))
+            templates[(path, ipath)] = (path, y, b, read(ipath) if os.path.exists(ipath) else "")
+        return templates[(path, ipath)]
     since = (datetime.now(zone) - timedelta(days=cfg["lookback_days"])).replace(hour=0, minute=0, second=0, microsecond=0)
     listed = src.list_recent(since, cfg, cache)
     idx, people_idx, team_idx = notes_index(cfg), None, None
@@ -669,7 +797,7 @@ def precheck(cfg):
         else:
             tr_path = os.path.join(resolve(cfg, cfg["transcripts_folder"]), date[:7], f"{note_name} - transcript.md")
             note_link = make_link(note_name, note_path, os.path.dirname(tr_path), style)
-            tr_yaml = transcript_yaml(tpl_yaml, date, src.NAME, sid, m["url"], note_link)
+            tr_yaml = transcript_yaml(default_yaml, date, src.NAME, sid, m["url"], note_link)
             body = transcript_body(m["transcript"], cfg["my_name"])
             write_new(tr_path, f"---\n{tr_yaml}\n---\n\n# {title} - {date} - transcript\n\n{body}\n")
             report["transcripts_created"].append(tr_path)
@@ -683,12 +811,14 @@ def precheck(cfg):
                   "owner": [link(n, p) for n, p in teams], f"{src.NAME}_id": sid}
         if m["url"]:
             values[f"{src.NAME}_url"] = m["url"]
-        yaml = fill_yaml(tpl_yaml, values, append=(f"{src.NAME}_id", f"{src.NAME}_url"))
+        tpl, tpl_yaml, tpl_body, instructions = template_for(m)
+        yaml = fill_yaml(tpl_yaml, values, append=("hasPart", f"{src.NAME}_id", f"{src.NAME}_url"))
         header = f"---\n{yaml}\n---\n\n# {title} - {date}\n"
         ctx = build_context(m, note_path, header, people_links, tpl_body, instructions, cfg["my_name"])
         with open(os.path.join(pending_dir, f"{sid}.json"), "w", encoding="utf-8") as f:
             json.dump({"id": sid, "source": src.NAME, "title": title, "date": date, "note_path": note_path,
-                       "header": header, "transcript_path": tr_path, "sections": template_sections(tpl_body)},
+                       "header": header, "transcript_path": tr_path, "template": tpl,
+                       "sections": template_sections(tpl_body)},
                       f, ensure_ascii=False)
         with open(os.path.join(pending_dir, f"{sid}.md"), "w", encoding="utf-8") as f:
             f.write(ctx)
@@ -728,7 +858,7 @@ def check(cfg, mid):
         return 1
     sections = meta.get("sections")
     if sections is None:  # queued before sections were stored: read the template now
-        sections = template_sections(split_front_matter(read(template_path(cfg)))[1])
+        sections = template_sections(split_front_matter(read(meta.get("template") or template_path(cfg)))[1])
     errors = check_note(read(meta["note_path"]), meta["header"], sections)
     if not errors:
         os.remove(meta_path)

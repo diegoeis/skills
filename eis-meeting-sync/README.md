@@ -104,6 +104,7 @@ One file, `<notes folder>/eis-meeting-sync-settings-local.json`, holds the API k
 | `transcripts_folder` | `transcripts` | transcripts go in `<folder>/YYYY-MM/` |
 | `template` | `templates/meet.md` | note template (created from the example when missing, never overwritten) |
 | `instructions` | `<template>.instructions.md` | writing rules for the agent |
+| `template_rules` | `[]` | other templates for some meetings, picked by title or folder (see [Template rules](#template-rules)) |
 | `link_style` | `markdown` | `markdown` = `[Name](relative/path.md)`; `wikilink` = `[[Name]]` (Obsidian and similar) |
 | `people_notes_folder` | `""` (off) | folder searched for `type: person` / `type: team` notes, to link participants (by e-mail, name or alias) and set `owner` to the team |
 | `my_name`, `owner_email` | `""` | you: your speaker name, removed from participants |
@@ -137,6 +138,26 @@ Relative paths are relative to the notes folder (the folder of the settings file
 - **Structure**: the `## ` headings of the template. `check` requires exactly those headings (headings with `{{…}}` or `<%…%>` placeholders are ignored). Change the template, and new notes and `check` follow; no code change.
 - **Writing rules**: a Markdown file next to the template, `<template name>.instructions.md`. Its content is copied into every context file. Put per-section rules and the `description` rule there.
 - `check` also requires: the header (YAML + H1) byte-identical except `description:`, a non-empty `description` when the template has that key, no template placeholders, and a body of at least 400 characters.
+
+### Template rules
+
+A rule gives some meetings another template, so their notes get another structure and other YAML (another `type`, `tags` or `database`). The script reads the rules in order; the first rule that matches wins; a meeting no rule matches gets `template`. Example (fictional):
+
+```json
+"template_rules": [
+  {"title_contains": "Mentoria", "template": "templates/mentoring.md"},
+  {"folder": "Clientes", "template": "templates/client-call.md", "instructions": "templates/client-call.rules.md"}
+]
+```
+
+- Conditions (case-insensitive; a rule with two conditions needs both):
+  - `title_contains`: text in the meeting title. The title usually comes from the calendar event, so it exists before the meeting starts. Prefer it.
+  - `folder`: the folder of the meeting in the tool (Anarlog folder path, Granola folder name). `"Clientes"` also matches `Clientes/Norte`. You usually file a meeting after it ends, so a scheduled run can see it before it is in the folder.
+- `template`: the note template for these meetings. It must exist (setup does not copy the example for a rule) and have `## ` headings: `check` requires those headings.
+- `instructions` (optional): the writing rules. Without it, `<template>.instructions.md` next to the rule's template, and when that file does not exist, the instructions of the default template.
+- The rest stays the same for every meeting: dedupe, file name, `hasPart` (added at the end of the YAML when the rule's template has no `hasPart` key) and the transcript, whose YAML always comes from the default template.
+
+With setup: `--rule-title-contains T` and/or `--rule-folder F` with `--rule-template P` (and optional `--rule-instructions P`) adds a rule, or replaces the rule with the same conditions; `--remove-rule N` removes rule N; `--show` lists them. Changing a rule does not touch notes already written.
 
 ### Dedupe keys
 

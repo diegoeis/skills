@@ -23,7 +23,7 @@ The settings are found automatically (`--settings <file>` overrides). If any com
 
 ## Per pending meeting
 
-1. Read its `context_file` once (header, participants, manual notes, source summary, body structure, writing instructions, transcript).
+1. Read its `context_file` once (header, participants, manual notes, source summary, body structure, writing instructions, transcript). The script already picked the template for this meeting (`template_rules`): follow the context file, not the default template.
 2. Write the file at `note_path`. It must start with the text between `<<<HEADER` and `HEADER>>>`, byte for byte (YAML + H1), with one exception: fill the `description:` line as the writing instructions say. Don't add, remove or reorder YAML keys. If `note_exists` is true, the file is the partial output of an earlier failed run: overwrite it. Never write any other existing file.
 3. Body: one section per `## ` heading of "Estrutura do corpo", in that order and with those exact headings, written as "Instruções de escrita" says.
 4. Run `check <id>`. If it returns errors, fix the note and run it again (at most 2 attempts). If it still fails, report the meeting as failed: it stays in the queue and the next run retries it.

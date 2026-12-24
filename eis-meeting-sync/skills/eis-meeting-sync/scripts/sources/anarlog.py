@@ -166,6 +166,7 @@ def normalize(export):
     m = {"id": export.get("id"), "source": NAME, "title": title,
          "start": export.get("started_at") or "", "end": export.get("ended_at") or "",
          "created_at": export.get("created_at") or "", "url": "",
+         "folders": [export["folder_path"]] if export.get("folder_path") else [],
          "participants": [{"name": (p.get("display_name") or p.get("name") or "").strip(),
                            "email": (p.get("email") or "").strip()}
                           for p in export.get("participants") or [] if not p.get("is_self")],
