@@ -1,0 +1,25 @@
+{
+  "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
+  "name": "eis-writer",
+  "displayName": "Writer",
+  "version": "0.13.0",
+  "description": "Pesquisa e ajuda a escolher temas a partir das fontes do autor e escreve conteúdo com o tom, estilo, estrutura e opiniões do autor a partir de amostras reais, correções acumuladas e as posições que o autor registrou no eis-personal-map. Avaliação em eixos separados, sem veredito composto.",
+  "author": {
+    "name": "Diego Eis"
+  },
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "voice",
+    "style",
+    "personalization",
+    "authorship"
+  ],
+  "userConfig": {
+    "data_root": {
+      "type": "directory",
+      "title": "Writer workspace folder",
+      "description": "Folder that holds your samples, fingerprint, corrections and drafts. Choose a folder you can connect to a Cowork session. Leave empty to be asked during /writer-setup."
+    }
+  }
+}

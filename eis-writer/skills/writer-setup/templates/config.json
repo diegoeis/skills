@@ -1,0 +1,14 @@
+{
+  "plugin": "eis-writer",
+  "version": 1,
+  "dataRoot": "{{DATA_ROOT}}",
+  "judgeModel": "sonnet",
+  "channels": {
+    "{{CHANNEL_SLUG}}": {
+      "name": "{{CHANNEL_NAME}}",
+      "samplesPath": "voice/samples/{{CHANNEL_SLUG}}",
+      "format": "{{CHANNEL_FORMAT}}",
+      "createdAt": "{{TODAY}}"
+    }
+  }
+}

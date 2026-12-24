@@ -1,0 +1,127 @@
+---
+name: writer-create
+description: Write a piece in the author's voice, tone, style and structure. Use when the user says "escreve um post no LinkedIn sobre", "rascunha um artigo sobre", "write a newsletter about", "quero um texto no meu tom sobre X", or runs /writer-create followed by what they want. The channel is just named in the request (LinkedIn, X, blog, Slack, email...) and only sets the character limit and which sample set to imitate; it needs no setup. Builds one prompt from the author's guardrails, raw samples, accumulated corrections, the position stated in the request and what eis-personal-map returns for the topic, generates once, fits the limit, saves the draft and shows the text. "--brief PATH" writes from a writer-ideate brief. "--eval" also runs the style and opinion judges. "--snippet TEXT" seeds the continuation. "--data-root PATH" names the workspace. Voice corrections to the draft go through writer-calibrate. Not for finding a theme (writer-ideate) or setup (writer-setup).
+allowed-tools: Read Write Edit Glob Grep Bash(wc *) Bash(ls *) Bash(test *) Bash(date *) Agent
+---
+
+# writer-create
+
+Writes one piece in the author's voice and shows it. The user says what the text is about and where it goes; the skill does the rest without asking. Judging is opt-in with `--eval`.
+
+Paths in this skill are relative to this skill's folder. Sub-agents are the files in `../../agents/`: on a host that does not register plugin agents, run a sub-agent whose instructions are that file, and pass every path it must read as an absolute path in the brief.
+
+## Step 0 — Find the workspace
+
+Follow `../../references/data-root.md`: a `--data-root` path or a path in prose wins; then the plugin option `${user_config.data_root}` when the host substituted it (skip if the literal text is still visible); then `config.json` with `"plugin": "eis-writer"` in the connected folder (or the working directory) or one level down; then `EIS_WRITER_DATA_ROOT` or a path the host keeps in memory. Nothing else. Not found: stop with
+
+```
+STATUS: BLOCKED
+No writer workspace found. Connect the folder that holds it, pass --data-root PATH, set EIS_WRITER_DATA_ROOT, set the plugin's "Writer workspace folder" option, or run /writer-setup first.
+```
+
+Besides a `--brief` path that does not exist (Step 1), this is the only `BLOCKED`. A request with no topic goes to `writer-ideate` (Step 1) instead of generating.
+
+## Step 1 — Read the request
+
+From the request, take:
+
+- **Channel**: where the text goes, as the user named it ("post no LinkedIn", "thread no X", "mensagem no Slack"). Not named: a long-form text with no limit.
+- **Topic**: what the text is about.
+- **Author's position**: whatever the user said they think about the topic, and why. Used as given, never extended.
+- **Snippet**: lines the user marked as the opening (`--snippet`, a quoted passage introduced as "começa assim", or similar). Prose explaining the topic is not a snippet.
+- **Brief**: a file of `ideation/briefs/` named with `--brief` or in prose. A path that does not exist or holds no brief: stop with `STATUS: BLOCKED` naming the path. Its `topic` is the topic and its `channel` the channel, unless the request names another (an empty `channel` and none in the request: a long-form text with no limit); its `Author's position` section is the author's position, as if stated in the request; its `Outline` sets the order of the piece; its `Sources` are the only sources the piece cites, linked inline as the brief gives them; what its `Open gaps` lists stays out of the piece.
+
+The user asks to discuss before writing ("vamos discutir antes de escrever"), or has no topic yet: do not generate. Follow the `writer-ideate` skill (its `SKILL.md` is `../writer-ideate/SKILL.md`, relative to this skill's folder) with the request's topic and sources, and come back to Step 2 with the brief it saves when the author asks for the text. Several pieces in one request ("dois artigos"): run Steps 2–3 once per piece, each with its own slug and file.
+
+Read `../../references/channel-limits.md` and resolve the **character limit** and the **sample set** from the channel. Never ask which channel; never stop because the channel is not in `config.json`.
+
+Compute `slug` from the topic (kebab-case, short), `channel` as a kebab-case slug of the channel named (`linkedin`, `x`, `slack`; `texto` when none), and `today` from the system date.
+
+## Step 2 — Assemble the prompt
+
+Read `../../references/prompt-assembly.md` now and follow it. In short, one prompt with these blocks in this order: `voice/guardrails.md`, declared as yielding to the samples and the corrections; opening and closing passages of every sample of the chosen set, each with an equal share of the fixed 1000-word budget; `voice/corrections.md` in full; the author's position from the request plus the entries and USER items the personal map returns for the topic; the snippet; a one-line continuation instruction carrying the character limit. `voice/voice-fingerprint.md` is not read in this step or the next: the author's fingerprint is the style judge's answer key (Step 4), never material for writing or editing the draft.
+
+Positions: read `../../references/personal-map.md` and run `pmap-faq --lookup <topic> --type opinion --user` (the eis-personal-map plugin's skill) before assembling the block. The draft defends only what the author said in the request and what that lookup returns. The plugin is not installed, the skill is unavailable, or it finds nothing: that is the same as no position — the text takes no stance, generation continues, and Step 5 adds a one-line note. Never read the author's personal-map files directly and never invent a position.
+
+The piece is the author's own, even when the request follows research of talks, podcasts or articles: ideas the author adopts from them become first-person claims, argued with the author's reasoning and examples. It is never structured as commentary on the sources (no section per source, no "X says Y"); a source or framework name appears at most as a brief parenthetical.
+
+## Step 3 — Generate once
+
+Send the assembled prompt and take the completion as the draft. One call. Do not ask for alternatives, do not regenerate, do not rewrite for taste ("tighten this", "make it punchier"). If the model returns anything other than the piece (a preface, a note, options), keep only the piece.
+
+When the session's own model is the generator (no separate completion call), writing the draft is the one call. Two failures the judges catch in that mode: connective reasoning the author never gave (why X happens, what Y enables), which the opinion judge flags as having no recorded position; and prose shorter, more symmetrical and more polished than the samples, with a one-line punch closing each paragraph. Follow the samples' sentence length and punctuation instead.
+
+Then, in this order, the only edits allowed (two, plus a third with a brief):
+
+1. **Humanizer pass (bounded).** Run the `humanizer` skill over the draft, restricted to tells that `voice/corrections.md` also rejects, or tells at a rate no author sustains on purpose:
+   - Always fix: the "não X, mas Y" / "not X but Y" family, especially split across two sentences; chatbot residue; decorative bold; dashes as the universal connector; stock AI vocabulary.
+   - Rate rule: more than two occurrences of the same construction in one piece, even an authorized one, cut down to one or two, keep the strongest.
+   - Never touch constructions that the samples use, at the rate the samples use them.
+   - No facts, numbers, names, links or claims added or dropped.
+2. **Length fit.** Count the characters of the body. Over the limit: cut whole sentences or paragraphs, weakest first, until it fits, as `channel-limits.md` says. No rewording.
+3. **Trace cut (only with a brief).** Reread every sentence and drop any that is not traceable to the positions block (the brief's `Thesis`, `Author's position`, the author's answers in `Objections`, and the lookup entries) or one of the brief's `Sources` (motive disclaimers, predictions, asides about what matters to the reader, closers that extend the thesis).
+
+Save to `drafts/<today>-<slug>.md`. The channel goes in the frontmatter, never in the file name. When that name is taken by another piece (the same topic for another channel), add `-2`, `-3`…
+
+The draft carries the frontmatter the finished piece will have, so it can go to its destination with no rewrite of the header. When the sample set used has `frontmatter` in `config.json` (see `../../references/data-root.md`), write those keys in that order with those values, and fill the empty ones you can state from the piece without inventing: a date key gets today, a title or topic key gets the topic. Leave the other empty ones empty for the author. Without it:
+
+```yaml
+---
+channel: <channel>
+topic: "<topic>"
+created: <today>
+status: draft
+---
+```
+
+Nothing about the run goes in the frontmatter: no character limit or count, no sample set, no snippet flag.
+
+Body: the draft.
+
+## Step 4 — Judge (only with --eval)
+
+Skip this step unless the request has `--eval`.
+
+Read `../../references/eval-report.md`. Spawn two sub-agents with file paths, not pasted content, on `config.judgeModel` (passed as the model override; if the host cannot override, run anyway and mark `WARN` saying the judge ran on the same model as the generator):
+
+- `style-judge`: the draft path, the paths of the two oldest samples of the set used, the path of `voice/corrections.md`, the path of `voice/voice-fingerprint.md`, and the set slug. Returns wins out of three rounds and the fingerprint deviations.
+- `opinion-judge`: the draft path, the topic and the path of the positions block. Write the block exactly as it entered the prompt (the request's position, the lookup entries, the USER items) to `.eval-positions.md` at the root of `DATA_ROOT` first, replacing the one of the previous run, and pass that path; the judge looks nothing up itself. No position at all: skip this judge and report the axis as `sem posição registrada`.
+
+`style-judge` reads `corrections.md` to know what the author already rejected and the fingerprint as its answer key; neither judge reads `guardrails.md`. The fingerprint is for the judge only: never read it to assemble the prompt or to edit the draft. The report is printed in Step 5 and saved nowhere. Several pieces: judge one piece at a time, because the positions file is replaced on every run.
+
+## Step 5 — Show the text and stop
+
+Print the draft as saved (body only), ready to copy. After it, one line with the path and the count:
+
+```
+drafts/<today>-<slug>.md · <chars>/<limit> caracteres
+```
+
+Add one more line only when it applies:
+
+- No position from the request and nothing from the personal map on the topic: say the text does not take a stance, and say the position can be recorded with `pmap-faq` (eis-personal-map). Say in the same line when the lookup was impossible because the plugin is not installed.
+- A position came from the request or from a brief's `Author's position` (beyond the entries the lookup returned): say it was used but not saved, and point to `pmap-faq` to record it.
+
+With `--eval`, the report from `eval-report.md` follows. Then stop: no summary of the draft, no offer to regenerate, no suggested edits. When the voice is off, the author says what is off or sends their own version, and the next section applies.
+
+Several pieces: print each body with its own path line, then the extra lines once.
+
+## Edits the author asks for after delivery
+
+Each round edits the draft file in place: one piece, one file, no `-v2`. Text the author dictates goes in verbatim. Apply only what was asked (see "Revision rounds" in `pre-writing-discussion.md`). Before changing the file, copy it as it is to `drafts/.before-edit.md`: the correction below needs the text from before the round. Delete that copy when the round ends, after the correction step below is done or when there is nothing to record. No copy outlives its round. A new file is written only when the author asks to keep both versions.
+
+**Record what the author corrected about the voice.** After applying a round, decide what it changed: how the text reads (voice, tone, style, structure) or what it says (a position, an argument, a fact, a cut of material). For how it reads, follow the `writer-calibrate` skill (its `SKILL.md` is `../writer-calibrate/SKILL.md`, relative to this skill's folder) from its Step 2, with `drafts/.before-edit.md` as the draft (and the slug of the real draft in the heading) and, as the correction, the author's words or the text they dictated. It regenerates nothing and records only what the author confirms. For what it says, record nothing; when it is a position, add one line pointing to `pmap-faq` (eis-personal-map).
+
+## What this skill never does
+
+- Ask which channel, or block because a channel is not configured.
+- Generate more than once per request.
+- Rewrite the draft for taste (the bounded humanizer pass, cutting to fit the limit and, with a brief, the trace cut are the only edits; all three drop or fix, never add).
+- Mix sample sets, or pick samples by topic.
+- Summarize or describe the samples or the corrections in the prompt, or put the author's fingerprint in it or use it to edit the draft.
+- Invent a position the author did not state in the request or in the personal map, or read the personal map's files instead of using the lookup.
+- Structure the piece as commentary on its sources.
+- Write a point a brief lists in `Open gaps`, or cite a source a brief does not list.
+- Record a voice correction the author did not confirm, or record a change of content as a voice correction.
+- Save the eval report, or read an earlier one.
+- Combine the eval axes into a score or decide for the author whether the draft is good.

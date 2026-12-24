@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "eis-writer",
+  "version": "0.13.0",
+  "description": "Pesquisa e ajuda a escolher temas a partir das fontes do autor e escreve conteúdo com o tom, estilo, estrutura e opiniões do autor a partir de amostras reais, correções acumuladas e as posições que o autor registrou no eis-personal-map. Avaliação em eixos separados, sem veredito composto.",
+  "author": {
+    "name": "Diego Eis"
+  },
+  "license": "MIT",
+  "keywords": [
+    "writing",
+    "voice",
+    "style",
+    "personalization",
+    "authorship"
+  ],
+  "repository": "https://github.com/diegoeis/eis-writer"
+}
