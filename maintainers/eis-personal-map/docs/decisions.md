@@ -2,6 +2,12 @@
 
 The decisions of the version itself are in `spec-v0.1.md`, the source of truth. This file holds what was decided while building it, and what is still open.
 
+## v0.3.1 — 2026-12-24
+
+### Deleting a FAQ goes through note-op
+
+- `pmap-faq` deletes a FAQ file with `eis_ops.py note-op delete` (eis-ops rules 6, "Renaming, moving and deleting notes"). In an Obsidian vault with the Obsidian CLI installed, Obsidian deletes it to its trash; without the CLI, the file system deletes it. With Obsidian closed nothing is deleted and the skill asks the owner to open it. The eval suite was not rerun for this one-line change.
+
 ## v0.3.0 — 2026-12-10
 
 ### USER.md is short, and it is the context of every drafted answer

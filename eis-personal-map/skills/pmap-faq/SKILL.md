@@ -41,7 +41,7 @@ Write to the user in the language they write in.
    - **Edit about, description or related**: change `about`, `description` and `related` as the owner says, in the same file. The file name and the `# FAQ - ` title stay as they are; say so in the confirmation. Refuse an `about` another FAQ has.
    - **Edit a property** ("muda o <key> do FAQ de X", "renomeia a chave …"): one key of the front-matter, one at a time, as `../../references/faq.md` ("What may be written") says. `type` stays `faq`. Refuse an empty value, `<` and `>`, and a text with a line break. Show the key's lines before and after, and write after a yes.
    - **Set or change the category**: one category tag in `tags` (a root of `categories` in `config.json`, or `<root>/<sub>`; offer the roots and the subtags in use when the owner gives none). Replace the first category tag in place, else add it at the end; every other tag stays, in order. Show `tags` before and after, and write after a yes.
-   - **Delete a FAQ**: name the file and its number of questions, ask for an explicit yes, then remove the file.
+   - **Delete a FAQ**: name the file and its number of questions, ask for an explicit yes, then remove the file with `python3 ../../eis-ops/eis_ops.py note-op delete "<file>"` (`../../eis-ops/rules.md`, "Renaming, moving and deleting notes"). On `"status": "wait"`, nothing was deleted: ask the owner to open Obsidian, then run it again.
    - **Refresh**: rebuild `faqs.json` and `questions.json` from the files and say what changed.
    - **Change the FAQ folder**: that is `pmap-setup` (`faqsFolder`); files in the old folder stay there.
 3. **Report** in at most four lines: what changed in which file, that `faqs.json` and `questions.json` were refreshed, and the `map-auditor` verdict line.
