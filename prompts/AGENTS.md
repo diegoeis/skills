@@ -4,7 +4,13 @@ Prompts to paste into any AI chat. No tools, scripts or install step.
 
 ## Conventions
 
-- One prompt per file, flat: `prompts/<name>.md`. No subfolders.
+- One prompt per file, inside one category folder: `prompts/<category>/<name>.md`. No files at the `prompts/` root (except this file and `CLAUDE.md`) and no deeper nesting.
+- Categories:
+  - `product-management/`: product strategy, PRDs, user stories, team topology, pitches.
+  - `mentoring-leadership/`: coaching, mentoring, hiring interviews, leadership frameworks.
+  - `writing-messages/`: messages, outlines, meeting notes and follow-ups.
+  - `random/`: anything else (image/video generation, health, personal).
+- Put a new prompt in the category that matches its main use. Create a new category only when several prompts fit none of the above; name it in lowercase kebab-case and add it to this list.
 - File name: lowercase kebab-case ASCII slug of the prompt title (no accents, no leading "prompt").
 - The file starts with the YAML header below, then `# <Prompt name>`, then the prompt body. The H1 is the prompt name only: no "Prompt"/"Prompt -" prefix, no dates, no extra words.
 - Keep only the current version of a prompt. No dated headings, changelogs or old versions; git keeps the history.
