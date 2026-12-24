@@ -26,7 +26,13 @@ It is agent-agnostic. The two skills follow the [Agent Skills](https://agentskil
 git clone https://github.com/diegoeis/skills.git ~/eis-skills
 ```
 
-The set is in `~/eis-skills/eis-meeting-sync/`. Make both folders under its `skills/` visible to your agent, side by side (the setup skill calls the sync skill's script). Copy them, or symlink them so `git pull` updates stay live:
+The set is in `~/eis-skills/eis-meeting-sync/`. It is a plugin (`plugin.json`, `.claude-plugin/plugin.json`), so an agent that loads plugins installs both skills at once:
+
+```bash
+claude --plugin-dir ~/eis-skills/eis-meeting-sync
+```
+
+Otherwise, make both folders under its `skills/` visible to your agent, side by side (the setup skill calls the sync skill's script). Copy them, or symlink them so `git pull` updates stay live:
 
 | agent | command |
 |---|---|

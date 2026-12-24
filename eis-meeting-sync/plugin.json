@@ -1,0 +1,19 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "eis-meeting-sync",
+  "version": "0.1.0",
+  "description": "Copies meetings from Granola or Anarlog into a folder of Markdown notes: one note per meeting (summary and analysis, written by the agent) and one transcript (written by a script). Agent-agnostic; eis-meeting-setup configures it, eis-meeting-sync runs the sync.",
+  "author": {
+    "name": "Diego Eis"
+  },
+  "license": "MIT",
+  "keywords": [
+    "meetings",
+    "transcripts",
+    "notes",
+    "markdown",
+    "granola",
+    "anarlog"
+  ],
+  "repository": "https://github.com/diegoeis/skills"
+}
