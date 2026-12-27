@@ -67,13 +67,13 @@ The `## User rules` section of the workspace's `AGENTS.md` holds the specific ru
   "version": 1,
   "dataRoot": "/absolute/path/of/this/folder",
   "judgeModel": "sonnet",
+  "frontmatter": { "site": "example.com" },
   "channels": {
     "blog": {
       "name": "Blog",
       "samplesPath": "voice/samples/blog",
       "format": "long",
-      "createdAt": "YYYY-MM-DD",
-      "frontmatter": { "type": "article", "status": "draft", "created": "" }
+      "createdAt": "YYYY-MM-DD"
     }
   }
 }
@@ -81,7 +81,7 @@ The `## User rules` section of the workspace's `AGENTS.md` holds the specific ru
 
 - `judgeModel` is the model the judge agents run on. It must differ from the model writing the draft (Cho et al. 2025: a model judging its own family is biased). The skill passes it as the model override when spawning `style-judge` and `opinion-judge`. Valid values follow the host's model aliases (`sonnet`, `opus`, `haiku`).
 - Each entry in `channels` is a **sample set**: a folder of texts in one voice. `format` is `long` (posts, articles, email) or `short` (messages, micro-posts); `writer-create` uses it to pick the set when the user names a channel that has no set of its own (see `channel-limits.md`). Optional; when absent it is inferred from the slug and name. Writing for a channel never requires it to be listed here.
-- `frontmatter`, optional, is the frontmatter the finished piece of that set carries where the author keeps it (their notes folder, their site generator): keys in order, with the values that are always the same, and empty values for the ones that change per piece. `writer-create` writes it on every draft of the set, so the draft is already the final file. The author writes or changes it; setup does not ask for it. Without it, a draft carries `channel`, `topic`, `created` and `status`.
+- `frontmatter`, optional, holds the author's own keys for every draft, on top of the default frontmatter of `writer-create` (`skills/writer-create/templates/draft.md`). A new key goes after the default ones; a key the default already has takes the value given here, and a list replaces the whole list; an empty value never replaces a filled one. An empty new key is filled when the piece states it (a date key gets today, a title or topic key gets the topic), and otherwise stays empty for the author. A sample set in `channels` may carry its own `frontmatter`, applied last and only to its drafts. The author writes or changes it; setup does not ask for it.
 - There is no word budget or sample count in config. Both are constants: 5 samples per channel, 1000 words of sample text per generation, split equally across the samples. See `prompt-assembly.md` for how the budget is spent.
 - No language field. Language is never asked; every skill answers in the language the user writes in.
 - Never store credentials or personal data.

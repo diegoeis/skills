@@ -63,7 +63,7 @@ Vive numa pasta que o autor escolhe (`DATA_ROOT`). Não há default escondido. N
   ideation/
     sources.md                 # fontes da ideação (type, where, read, use); o autor edita, do template no setup
     briefs/<YYYY-MM-DD>-<slug>.md  # um brief por tema escolhido; escrito pelo writer-ideate, lido pelo writer-create --brief
-  drafts/<YYYY-MM-DD>-<slug>.md   # leva o frontmatter da peça final (channels.<slug>.frontmatter em config.json); sem canal no nome
+  drafts/<YYYY-MM-DD>-<slug>.md   # leva o frontmatter da peça final (templates/draft.md do writer-create + frontmatter do config.json); sem canal no nome
   drafts/.before-edit.md       # só existe numa rodada de edição que também calibra: o draft como estava; apagado ao fim da rodada
   .eval-positions.md           # só com --eval: bloco de posições que o juiz confere, sobrescrito a cada run
 ```
@@ -107,7 +107,7 @@ Silenciosa por padrão. Monta o prompt na ordem da seção 4 e gera uma vez.
 - `--brief PATH`: o brief do `writer-ideate` dá tema, canal, posição do autor, fontes e outline; com ele, a única edição extra é cortar frase que não vem do brief nem do lookup.
 - Snippet: se o autor passou as primeiras frases no pedido, entram; senão, o modelo começa do zero (com aviso de que o snippet melhora o resultado).
 
-Depois de gerar, aplica só as quatro edições permitidas (humanizer limitado, checagem de fatos, corte para o limite, corte de rastreio com brief), salva em `drafts/` com o frontmatter da peça final (o `frontmatter` do conjunto em `config.json`; sem ele, `channel`, `topic`, `created`, `status`; nada sobre a run) e mostra o texto. Só com `--eval` roda `style-judge` e `opinion-judge` (modelo de `config.json → judgeModel`) e mostra o relatório com os três eixos, sem gravar. Para. Não revisa sozinho. Edição pedida depois da entrega muda só o próprio arquivo; o `writer-calibrate` roda só se o autor pedir.
+Depois de gerar, aplica só as quatro edições permitidas (humanizer limitado, checagem de fatos, corte para o limite, corte de rastreio com brief), salva em `drafts/` com o frontmatter da peça final (o padrão em `templates/draft.md` do `writer-create`, com `excerpt` de até 280 caracteres, mais as chaves do autor em `frontmatter` do `config.json`; nada sobre a run) e mostra o texto. Só com `--eval` roda `style-judge` e `opinion-judge` (modelo de `config.json → judgeModel`) e mostra o relatório com os três eixos, sem gravar. Para. Não revisa sozinho. Edição pedida depois da entrega muda só o próprio arquivo; o `writer-calibrate` roda só se o autor pedir.
 
 O Step 1 do `writer-create` aponta pedidos que não são uma geração comum, cada um com sua reference em `eis-writer/references/`: ditado em documento existente (`dictated-blocks.md`) e fonte transformada em argumentos do autor (`argument-notes.md`) pulam o pipeline; mensagem em nome do autor (`short-messages.md`) e peça que ensina (`explanatory-pieces.md`) são gerações com regras extras; diagrama para a peça (`article-diagrams.md`).
 

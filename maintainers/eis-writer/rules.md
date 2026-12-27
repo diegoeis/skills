@@ -61,7 +61,7 @@ Por que não `${CLAUDE_PLUGIN_DATA}`: a doc oficial o descreve como diretório p
   ideation/
     sources.md                 # fontes da ideação; o autor edita, do template no setup
     briefs/<YYYY-MM-DD>-<slug>.md  # um brief por tema escolhido; escrito pelo writer-ideate, lido pelo writer-create --brief
-  drafts/<YYYY-MM-DD>-<slug>.md   # frontmatter da peça final (channels.<slug>.frontmatter); sem canal no nome
+  drafts/<YYYY-MM-DD>-<slug>.md   # frontmatter da peça final (templates/draft.md do writer-create + frontmatter do config.json); sem canal no nome
   drafts/.before-edit.md       # só existe numa rodada de edição que também calibra: o draft como estava; apagado ao fim da rodada
   .eval-positions.md           # só com --eval; bloco de posições que o juiz confere, sobrescrito a cada run
 ```

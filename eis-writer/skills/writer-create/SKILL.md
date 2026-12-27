@@ -78,16 +78,13 @@ Then, in this order, the only edits allowed (three, plus a fourth with a brief):
 
 Save to `drafts/<today>-<slug>.md`. The channel goes in the frontmatter, never in the file name. When that name is taken by another piece (the same topic for another channel), add `-2`, `-3`…
 
-The draft carries the frontmatter the finished piece will have, so it can go to its destination with no rewrite of the header. When the sample set used has `frontmatter` in `config.json` (see `../../references/data-root.md`), write those keys in that order with those values, and fill the empty ones you can state from the piece without inventing: a date key gets today, a title or topic key gets the topic. Leave the other empty ones empty for the author. Without it:
+The draft carries the frontmatter the finished piece will have, so it can go to its destination with no rewrite of the header. Start from `templates/draft.md`, the default for every channel, and replace its placeholders:
 
-```yaml
----
-channel: <channel>
-topic: "<topic>"
-created: <today>
-status: draft
----
-```
+- `{{channel}}`: the channel slug from Step 1, in the tag and in `channel`.
+- `{{excerpt}}`: a summary of the finished body, at most 280 characters including spaces, in the language of the piece. It says only what the piece says and follows `voice/corrections.md`. It is a header field, not an edit of the body: write it after the edits above, with no fact, number or claim the body lacks, and say an example is hypothetical when it mentions one. Count the characters, and shorten it when it is over.
+- `{{today}}`: today's date.
+
+Then add the author's own keys from `config.json` (the `frontmatter` for every draft and the one of the sample set used), as `../../references/data-root.md` says. Write valid YAML: quote a value that needs it, and escape a double quote inside a quoted value.
 
 Nothing about the run goes in the frontmatter: no character limit or count, no sample set, no snippet flag.
 
@@ -127,7 +124,7 @@ Several pieces: print each body with its own path line, then the extra lines onc
 
 ## Edits the author asks for after delivery
 
-Each round edits the draft file in place: one piece, one file, no `-v2`. Read the file again right before changing it: the author may have edited it in their own editor since you wrote it, and a stale copy overwrites their change. When the author asks to read the piece, show the body from the file verbatim, never a summary. Text the author dictates goes in verbatim. Apply only what was asked (see "Revision rounds" in `pre-writing-discussion.md`); a source the author supplies in a round also enters the references block. When the author asks to edit and to calibrate in the same message, first copy the file as it is to `drafts/.before-edit.md`, which `writer-calibrate` reads, and delete that copy when the round ends. A new file is written only when the author asks to keep both versions.
+Each round edits the draft file in place: one piece, one file, no `-v2`. Read the file again right before changing it: the author may have edited it in their own editor since you wrote it, and a stale copy overwrites their change. When the author asks to read the piece, show the body from the file verbatim, never a summary. Text the author dictates goes in verbatim. Apply only what was asked (see "Revision rounds" in `pre-writing-discussion.md`), and rewrite the `excerpt` only when it says something the body no longer says; a source the author supplies in a round also enters the references block. When the author asks to edit and to calibrate in the same message, first copy the file as it is to `drafts/.before-edit.md`, which `writer-calibrate` reads, and delete that copy when the round ends. A new file is written only when the author asks to keep both versions.
 
 **A correction stays in the text it was made for.** Editing a draft changes that draft and nothing else: do not record it in `voice/corrections.md`, and do not offer to. Only when the author asks to keep it for future pieces ("calibra com isso", "aprende com essa correção") follow the `writer-calibrate` skill (its `SKILL.md` is `../writer-calibrate/SKILL.md`, relative to this skill's folder) from its Step 2.
 

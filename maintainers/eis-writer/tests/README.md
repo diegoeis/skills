@@ -42,5 +42,5 @@ Evals de comportamento: gerar texto a partir de fixtures de um autor fictício e
 
 - 2026-09: primeiros checks por bloco; teste real do setup troca orçamento configurável por 1000 palavras fixas; auditoria contra a documentação oficial (`userConfig.data_root`, `omitClaudeMd`).
 - 2026-10: `writer-faq` entra e, em dezembro, sai junto com opiniões e mapa; canal vira texto livre.
-- 2026-12: posições passam ao `eis-personal-map`; fingerprint do autor como gabarito do juiz; draft com o frontmatter da peça final; `writer-ideate` (0.13.0); references de pedidos especiais (0.14.0); `authorship.md` (0.15.0); fontes citadas por padrão, `facts-and-examples.md`, User rules e calibração só a pedido (0.16.0).
+- 2026-12: posições passam ao `eis-personal-map`; fingerprint do autor como gabarito do juiz; draft com o frontmatter da peça final; `writer-ideate` (0.13.0); references de pedidos especiais (0.14.0); `authorship.md` (0.15.0); fontes citadas por padrão, `facts-and-examples.md`, User rules e calibração só a pedido (0.16.0); frontmatter padrão do draft em `templates/draft.md`, com `excerpt` preenchido, e `frontmatter` do `config.json` como complemento (0.17.0).
 - 2026-12-24: os 201 itens de 9 checks por bloco, que repetiam o PRD e as skills, foram trocados por `validate.sh` ampliado e por `invariants.md`.
