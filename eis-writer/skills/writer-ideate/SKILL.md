@@ -12,7 +12,7 @@ Paths in this skill are relative to this skill's folder.
 
 ## Step 0 — Find the workspace
 
-Follow `../../references/data-root.md`. Not found: stop with the `BLOCKED` message of that reference. Then read `ideation/sources.md` under `DATA_ROOT`. When it is missing, say so in one line, point to `/writer-setup` (it creates the file) and go on with only the one-off sources and the topic of the request; with neither, stop there.
+Follow `../../references/data-root.md`. Not found: stop with the `BLOCKED` message of that reference. Then read `## User rules` in the workspace's `AGENTS.md`, follow the ones that apply, and save there a lasting rule the author states ("User rules" in `data-root.md`). Then read `ideation/sources.md` under `DATA_ROOT`. When it is missing, say so in one line, point to `/writer-setup` (it creates the file) and go on with only the one-off sources and the topic of the request; with neither, stop there.
 
 ## Step 1 — Read the request
 
@@ -67,11 +67,13 @@ Show the options as a numbered list. Each one carries:
 - the sources, each with its link or path and, in a few words, the claim it makes;
 - `Sua posição`: the verdict on the sources' claim, the entry's question, and a short quote of the answer (at most ~25 words) that backs the verdict. When the sources of one option take different sides, one verdict per source.
 
-Open the items behind each option before showing it, and say per option which part was read (only the title, the public part of a paid post) and when a source gave no engagement number. After the options, a short "limits of the reading" list: paid posts read in part, sources not opened, themes dropped because the author already published the angle.
+Link each item by its own page, never by the feed or the source's home: a local copy of a post or podcast usually carries it in the frontmatter (`post_url`, `url`), and the link ends up in the piece's references. Open the items behind each option before showing it, and say per option which part was read (only the title, the public part of a paid post) and when a source gave no engagement number. After the options, a short "limits of the reading" list: paid posts read in part, sources not opened, themes dropped because the author already published the angle.
 
 "Look for other themes" asks for a fresh set from items of the same sources not used yet (older ones included). Repeat none of the earlier options, open the new items first, and say when a set leans on one source or on older posts.
 
 Then stop and wait for the author's pick. Nothing is written to disk in this step.
+
+**The author hands over the pick** ("escolhe o tema pra mim", "estou sem ideias, decide"): do not send the full list back, because choosing is the work they delegated. Pick the top-ranked option, preferring one where the author already has recorded positions (the discussion then starts from their own words), say in one or two lines why, and go straight to the first turn of Step 4 in the same reply. Keep the other options as one-line reserves with their link, so a swap costs one word.
 
 ## Step 4 — Close the brief
 
@@ -81,7 +83,8 @@ Then write the brief from `templates/brief.md` to `ideation/briefs/<today>-<slug
 
 - `Thesis` says the piece is the author's own argument (`../../references/authorship.md`): ideas taken from the sources are written as the author's claims. The author had to ask for this when the discussion was built around the source article.
 - `Author's position` holds only what the author said in the discussion, in their words (dictation typos fixed), plus the personal-map entries the author accepted as part of it, each with its `file#heading`. Nothing the model inferred.
-- `Sources` opens with `Citar no texto: não` (the default) or `sim` when the author asked the piece to cite (`../../references/authorship.md`), then lists every source the brief relies on: link or path, what it says that the piece uses, and, for a number, what it measures and its period.
+- An answer or premise you proposed and the author did not comment on is not accepted: it goes in `Open gaps`, never in `Objections` or `Outline`, because `writer-create` turns those into the author's own claims. Ask for a yes or no on it when you print the brief.
+- `Sources` opens with `Citar no texto: sim` (the default) or `não` when the author asked for a piece with no citations (`../../references/authorship.md`). When the author asked for something in between ("só nas referências", "usa os dados da pesquisa X"), write the exception in that same line: what goes in the body, what goes only in the final list. Then it lists every source the brief relies on and every source the author supplied, even one that gave only the idea: link or path, what it says that the piece uses, and, for a number, what it measures and its period.
 - `Open gaps` lists what the author left unanswered. The piece leaves those points out.
 - No bare `<` or `>` in the brief outside code spans: Markdown renderers read them as an HTML tag and stop rendering the rest of the file. Write a placeholder or a comparison in braces (`{objectID}`, `{maior que}`).
 

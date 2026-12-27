@@ -28,12 +28,12 @@ Os papers abaixo foram lidos na íntegra. Cada princípio de design vem de um de
 4. **Nunca selecionar amostras por tema.** Seleção é por canal e cobertura estrutural. (Wang)
 5. **Uma geração, por completion.** O prompt carrega tudo (guardrails, amostras, correções, opiniões, snippet do autor) e o modelo continua o texto uma vez. Nada de gerar neutro, humanizar, re-estilizar. (Jemama; Zeng & Nini)
 6. **Humanizer é camada do prompt, não passe de reescrita.** Entra antes das amostras, como restrição genérica, pra que o modelo evite AI-tells mesmo carregando a identidade do autor. O que as amostras fazem e o que `corrections.md` registra sobrepõem quando conflita (ex: o autor usa em-dash de propósito). Conteúdo vem da skill `humanizer` (baseada em Wikipedia "Signs of AI writing"), com um ajuste: não instruir variação de vocabulário, porque humano é mais repetitivo que LLM. (Zeng & Nini)
-7. **Correções acumuladas com explicação.** A cada calibração de voz, um par (versão ruim, explicação do que estava errado e como corrigir) é anexado. O arquivo só cresce, nunca é resumido. (Cho) A correção vem da versão editada pelo autor ou do que ele diz que está errado; corrigir voz, tom, estilo ou estrutura de um draft recém-entregue dispara o mesmo loop, com confirmação (decisão do autor, 0.6.0).
+7. **Correções acumuladas com explicação.** A cada calibração de voz, um par (versão ruim, explicação do que estava errado e como corrigir) é anexado. O arquivo só cresce, nunca é resumido. (Cho) A correção vem da versão editada pelo autor ou do que ele diz que está errado; roda só quando o autor pede para guardar a correção, com confirmação; corrigir um draft muda só aquele draft (decisão do autor, 0.16.0, no lugar da de 0.6.0).
 8. **Juiz é outro modelo, pareado, sem nota absoluta.** Compara o draft com amostras reais em rodadas de ordem trocada. Reporta quantas vezes o draft venceu. (Cho) O juiz de estilo lê também `corrections.md`, pra saber o que o autor já rejeitou (decisão do autor, 0.6.0; sem base empírica: Cho et al. usam as correções pra gerar, não pra julgar).
 9. **Eixos separados, reportados separados.** Estilo (script), estilo (juiz), opinião (juiz). Sem veredito composto. O autor lê e decide. Nenhum paper combina eixos.
 10. **As posições do autor vêm do `eis-personal-map`, não deste plugin** (decisão do autor, 0.5.0). O eis-writer não guarda opinion map nem FAQ: ele pergunta, por `pmap-faq --lookup <tema> --type opinion [--user]`, as entradas e os itens do USER que se aplicam. Contrato em `eis-writer/references/personal-map.md`. Leitura apenas; nunca escreve lá, nunca lê os arquivos daquele plugin direto.
 11. **Calibração é só de voz.** Loop comparativo, grava em `corrections.md`. O que o autor pensa é registrado no eis-personal-map (`pmap-faq`), nunca aqui. Decisão do autor.
-12. **Regra de autor mora no workspace; método genérico mora no plugin** (decisão do autor, 0.14.0). O plugin funciona para qualquer pessoa só com o workspace que o setup cria: nada do autor dentro dele (nome, paths, ferramentas de um ambiente). O que o autor proíbe vai em `voice/guardrails.md`; pares de correção em `voice/corrections.md`; regras do canal ou do fluxo dele em `AGENTS.md` do workspace; o jeito de fazer, que serve a qualquer autor (texto autoral sem citar a fonte, edição de um draft entregue, discussão antes de escrever, peça que ensina, mensagem em nome do autor), em skill ou reference do plugin. Uma regra, um lugar.
+12. **Regra de autor mora no workspace; método genérico mora no plugin** (decisão do autor, 0.14.0). O plugin funciona para qualquer pessoa só com o workspace que o setup cria: nada do autor dentro dele (nome, paths, ferramentas de um ambiente). O que o autor proíbe vai em `voice/guardrails.md`; pares de correção em `voice/corrections.md`; configuração do canal em `config.json`; regras específicas que o usuário disser em `## User rules` do `AGENTS.md` do workspace, que de resto só aponta para esses arquivos (decisão do autor, 2026-12-27); o jeito de fazer, que serve a qualquer autor (texto autoral com a fonte só como apoio, edição de um draft entregue, discussão antes de escrever, peça que ensina, mensagem em nome do autor), em skill ou reference do plugin. Uma regra, um lugar.
 13. **Sem posição, o texto não toma posição.** Nunca inventa. Vale tanto para o pedido sem posição quanto para o eis-personal-map ausente ou sem resultado; a geração continua e o relatório avisa numa linha (decisão do autor, 0.3.0: o `BLOCKED` deixava o fluxo burocrático).
 
 ## 4. Workspace (estado)
@@ -52,7 +52,7 @@ Vive numa pasta que o autor escolhe (`DATA_ROOT`). Não há default escondido. N
 
 ```
 <DATA_ROOT>/
-  AGENTS.md                    # o que a pasta é e como agentes se comportam nela; do template no setup, nunca sobrescrito
+  AGENTS.md                    # aponta para os arquivos da pasta e guarda as User rules; do template no setup, nunca sobrescrito
   CLAUDE.md                    # aponta pro AGENTS.md; do template no setup, nunca sobrescrito
   config.json                  # canais, modelo juiz
   voice/
@@ -64,7 +64,7 @@ Vive numa pasta que o autor escolhe (`DATA_ROOT`). Não há default escondido. N
     sources.md                 # fontes da ideação (type, where, read, use); o autor edita, do template no setup
     briefs/<YYYY-MM-DD>-<slug>.md  # um brief por tema escolhido; escrito pelo writer-ideate, lido pelo writer-create --brief
   drafts/<YYYY-MM-DD>-<slug>.md   # leva o frontmatter da peça final (channels.<slug>.frontmatter em config.json); sem canal no nome
-  drafts/.before-edit.md       # só existe durante uma rodada de edição: o draft como estava; apagado ao fim da rodada
+  drafts/.before-edit.md       # só existe numa rodada de edição que também calibra: o draft como estava; apagado ao fim da rodada
   .eval-positions.md           # só com --eval: bloco de posições que o juiz confere, sobrescrito a cada run
 ```
 
@@ -107,7 +107,7 @@ Silenciosa por padrão. Monta o prompt na ordem da seção 4 e gera uma vez.
 - `--brief PATH`: o brief do `writer-ideate` dá tema, canal, posição do autor, fontes e outline; com ele, a única edição extra é cortar frase que não vem do brief nem do lookup.
 - Snippet: se o autor passou as primeiras frases no pedido, entram; senão, o modelo começa do zero (com aviso de que o snippet melhora o resultado).
 
-Depois de gerar, aplica só as três edições permitidas (humanizer limitado, corte para o limite, corte de rastreio com brief), salva em `drafts/` com o frontmatter da peça final (o `frontmatter` do conjunto em `config.json`; sem ele, `channel`, `topic`, `created`, `status`; nada sobre a run) e mostra o texto. Só com `--eval` roda `style-judge` e `opinion-judge` (modelo de `config.json → judgeModel`) e mostra o relatório com os três eixos, sem gravar. Para. Não revisa sozinho. Edição pedida depois da entrega muda o próprio arquivo e, se mudou como o texto lê, segue o `writer-calibrate`.
+Depois de gerar, aplica só as quatro edições permitidas (humanizer limitado, checagem de fatos, corte para o limite, corte de rastreio com brief), salva em `drafts/` com o frontmatter da peça final (o `frontmatter` do conjunto em `config.json`; sem ele, `channel`, `topic`, `created`, `status`; nada sobre a run) e mostra o texto. Só com `--eval` roda `style-judge` e `opinion-judge` (modelo de `config.json → judgeModel`) e mostra o relatório com os três eixos, sem gravar. Para. Não revisa sozinho. Edição pedida depois da entrega muda só o próprio arquivo; o `writer-calibrate` roda só se o autor pedir.
 
 O Step 1 do `writer-create` aponta pedidos que não são uma geração comum, cada um com sua reference em `eis-writer/references/`: ditado em documento existente (`dictated-blocks.md`) e fonte transformada em argumentos do autor (`argument-notes.md`) pulam o pipeline; mensagem em nome do autor (`short-messages.md`) e peça que ensina (`explanatory-pieces.md`) são gerações com regras extras; diagrama para a peça (`article-diagrams.md`).
 

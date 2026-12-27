@@ -1,6 +1,6 @@
 ---
 name: writer-create
-description: Write a piece in the author's voice, tone, style and structure. Use when the user says "escreve um post no LinkedIn sobre", "rascunha um artigo sobre", "write a newsletter about", "quero um texto no meu tom sobre X", or runs /writer-create followed by what they want. The channel is just named in the request (LinkedIn, X, blog, Slack, email...) and only sets the character limit and which sample set to imitate; it needs no setup. Builds one prompt from the author's guardrails, raw samples, accumulated corrections, the position stated in the request and what eis-personal-map returns for the topic, generates once, fits the limit, saves the draft and shows the text. "--brief PATH" writes from a writer-ideate brief. "--eval" also runs the style and opinion judges. "--snippet TEXT" seeds the continuation. "--data-root PATH" names the workspace. Voice corrections to the draft go through writer-calibrate. Not for finding a theme (writer-ideate) or setup (writer-setup).
+description: Write a piece in the author's voice, tone, style and structure. Use when the user says "escreve um post no LinkedIn sobre", "rascunha um artigo sobre", "write a newsletter about", "quero um texto no meu tom sobre X", or runs /writer-create followed by what they want. The channel is just named in the request (LinkedIn, X, blog, Slack, email...) and only sets the character limit and which sample set to imitate; it needs no setup. Builds one prompt from the author's guardrails, raw samples, accumulated corrections, the position stated in the request and what eis-personal-map returns for the topic, generates once, fits the limit, saves the draft and shows the text. "--brief PATH" writes from a writer-ideate brief. "--eval" also runs the style and opinion judges. "--snippet TEXT" seeds the continuation. "--data-root PATH" names the workspace. A correction to the draft changes only that draft; keeping it for future pieces is writer-calibrate. Not for finding a theme (writer-ideate) or setup (writer-setup).
 allowed-tools: Read Write Edit Glob Grep Bash(wc *) Bash(ls *) Bash(test *) Bash(date *) Agent
 ---
 
@@ -20,6 +20,8 @@ No writer workspace found. Connect the folder that holds it, pass --data-root PA
 ```
 
 Besides a `--brief` path that does not exist (Step 1), this is the only `BLOCKED`. A request with no topic goes to `writer-ideate` (Step 1) instead of generating.
+
+Then read `## User rules` in the workspace's `AGENTS.md` and follow the rules that apply to this piece. When the author states a lasting rule, in the request or in an edit round, save it there ("User rules" in `data-root.md`).
 
 ## Step 1 — Read the request
 
@@ -51,7 +53,11 @@ Read `../../references/prompt-assembly.md` now and follow it. In short, one prom
 
 Positions: read `../../references/personal-map.md` and run `pmap-faq --lookup <topic> --type opinion --user` (the eis-personal-map plugin's skill) before assembling the block. The draft defends only what the author said in the request and what that lookup returns. The plugin is not installed, the skill is unavailable, or it finds nothing: that is the same as no position — the text takes no stance, generation continues, and Step 5 adds a one-line note. Never read the author's personal-map files directly and never invent a position.
 
-Sources: read `../../references/authorship.md`. The piece is the author's own: every idea taken from a source is written as the author's claim, and by default no source is named, quoted, linked or agreed with. A source is cited only when the author asks for it, as that reference says.
+Sources: read `../../references/authorship.md`. The piece is the author's own: every idea is written as the author's claim, and sources are cited as support for facts and in the references block, as that reference says. Keep a list of every source the author supplies from the request on: the block needs all of them. One request with extra rules:
+
+- **Data of a named survey** ("coloca os dados da X"): the figures go in the body with what they measure, the sample size, the period and whether respondents could mark more than one option, so the number stands on its own. Say when the survey measures something close to the thesis but not the thesis itself. Name and link follow `authorship.md`. When the request comes with a brief, add the survey to the brief's `Sources` first, from the opened page: the draft may use only what the brief lists.
+
+Facts and examples: read `../../references/facts-and-examples.md`. Only what a public source or the author states goes in as real; an invented example is announced to the reader as hypothetical.
 
 ## Step 3 — Generate once
 
@@ -59,15 +65,16 @@ Send the assembled prompt and take the completion as the draft. One call. Do not
 
 When the session's own model is the generator (no separate completion call), writing the draft is the one call. Two failures the judges catch in that mode: connective reasoning the author never gave (why X happens, what Y enables), which the opinion judge flags as having no recorded position; and prose shorter, more symmetrical and more polished than the samples, with a one-line punch closing each paragraph. Follow the samples' sentence length and punctuation instead.
 
-Then, in this order, the only edits allowed (two, plus a third with a brief):
+Then, in this order, the only edits allowed (three, plus a fourth with a brief):
 
 1. **Humanizer pass (bounded).** Run the `humanizer` skill over the draft, restricted to tells that `voice/corrections.md` also rejects, or tells at a rate no author sustains on purpose:
-   - Always fix: any sentence that breaks `../../references/authorship.md` ("Fulano diz exatamente isso e eu concordo", "é o que Ciclano ensina nesse artigo", a name or link of a source the author did not ask to cite): rewrite it as the author's claim, with no attribution; the "não X, mas Y" / "not X but Y" family, especially split across two sentences; chatbot residue; decorative bold; dashes as the universal connector; stock AI vocabulary; staged-reveal openers and any sentence whose only job is to announce what comes next; unsupported market claims ("almost nobody does X", "most teams get stuck"); decorative bold closers and one-line closers that restate the paragraph; more than about two standalone one-line paragraphs (merge the weaker ones); awkward parenthetical questions; jargon from another language when the piece's language has a plain equivalent (keep the terms the author uses themselves).
+   - Always fix: any sentence that breaks `../../references/authorship.md` ("Fulano diz exatamente isso e eu concordo", "é o que Ciclano ensina nesse artigo", "li um artigo do Fulano que me fez pensar"): rewrite it as the author's claim, with no attribution; the "não X, mas Y" / "not X but Y" family, especially split across two sentences; chatbot residue; decorative bold; dashes as the universal connector; stock AI vocabulary; staged-reveal openers and any sentence whose only job is to announce what comes next; unsupported market claims ("almost nobody does X", "most teams get stuck"); decorative bold closers and one-line closers that restate the paragraph; more than about two standalone one-line paragraphs (merge the weaker ones); awkward parenthetical questions; jargon from another language when the piece's language has a plain equivalent (keep the terms the author uses themselves).
    - Rate rule: more than two occurrences of the same construction in one piece, even an authorized one, cut down to one or two, keep the strongest.
    - Never touch constructions that the samples use, at the rate the samples use them. Spelling and grammar habits the samples show stay as they are; mention them in one line instead.
-   - No facts, numbers, names, links or claims added or dropped, except the source names, links and attributions that `authorship.md` keeps out.
-2. **Length fit.** Count the characters of the body. Over the limit: cut whole sentences or paragraphs, weakest first, until it fits, as `channel-limits.md` says. No rewording.
-3. **Trace cut (only with a brief).** Reread every sentence and drop any that is not traceable to the positions block (the brief's `Thesis`, `Author's position`, the author's answers in `Objections`, and the lookup entries) or one of the brief's `Sources` (motive disclaimers, predictions, asides about what matters to the reader, closers that extend the thesis). The cut can hollow a section out: count the sections again afterwards. A section left thin stays thin and is named in Step 5; the author fills it in the edit round. Never pad it with reasoning the author did not give.
+   - No facts, numbers, names, links or claims added or dropped, except the attributions that `authorship.md` keeps out.
+2. **Fact check.** Run "Check before saving" of `facts-and-examples.md`: remove what has no origin, add the notice a hypothetical example lacks, add the link a fact from a public source lacks, and complete the references block of `authorship.md`. Nothing else is added.
+3. **Length fit.** Count the characters of the body. Over the limit: cut whole sentences or paragraphs, weakest first, until it fits, as `channel-limits.md` says. No rewording. The notice of a hypothetical example is cut only together with the example, and the references block is not cut to fit.
+4. **Trace cut (only with a brief).** Reread every sentence of the body (the references block is not part of this cut) and drop any that is not traceable to the positions block (the brief's `Thesis`, `Author's position`, the author's answers in `Objections`, and the lookup entries) or one of the brief's `Sources` (motive disclaimers, predictions, asides about what matters to the reader, closers that extend the thesis). The cut can hollow a section out: count the sections again afterwards. A section left thin stays thin and is named in Step 5; the author fills it in the edit round. Never pad it with reasoning the author did not give.
 
 Save to `drafts/<today>-<slug>.md`. The channel goes in the frontmatter, never in the file name. When that name is taken by another piece (the same topic for another channel), add `-2`, `-3`…
 
@@ -109,6 +116,8 @@ Add one more line only when it applies:
 
 - No position from the request and nothing from the personal map on the topic: say the text does not take a stance, and say the position can be recorded with `pmap-faq` (eis-personal-map). Say in the same line when the lookup was impossible because the plugin is not installed.
 - A position came from the request or from a brief's `Author's position` (beyond the entries the lookup returned): say it was used but not saved, and point to `pmap-faq` to record it.
+- The fact check removed something, or the argument lacks a fact: name it, so the author can bring the source.
+- A source the author supplied has no public link and stayed out of the references: name it.
 - With a brief: the sections the trace cut left thin, and any sentence that joins two of the author's statements.
 - A step could not run as described (the `humanizer` skill is not installed, the judge model could not be overridden): say which, in one line. Never imply a check ran when it did not.
 
@@ -118,20 +127,22 @@ Several pieces: print each body with its own path line, then the extra lines onc
 
 ## Edits the author asks for after delivery
 
-Each round edits the draft file in place: one piece, one file, no `-v2`. Read the file again right before changing it: the author may have edited it in their own editor since you wrote it, and a stale copy overwrites their change. When the author asks to read the piece, show the body from the file verbatim, never a summary. Text the author dictates goes in verbatim. Apply only what was asked (see "Revision rounds" in `pre-writing-discussion.md`). Before changing the file, copy it as it is to `drafts/.before-edit.md`: the correction below needs the text from before the round. Delete that copy when the round ends, after the correction step below is done or when there is nothing to record. No copy outlives its round. A new file is written only when the author asks to keep both versions.
+Each round edits the draft file in place: one piece, one file, no `-v2`. Read the file again right before changing it: the author may have edited it in their own editor since you wrote it, and a stale copy overwrites their change. When the author asks to read the piece, show the body from the file verbatim, never a summary. Text the author dictates goes in verbatim. Apply only what was asked (see "Revision rounds" in `pre-writing-discussion.md`); a source the author supplies in a round also enters the references block. When the author asks to edit and to calibrate in the same message, first copy the file as it is to `drafts/.before-edit.md`, which `writer-calibrate` reads, and delete that copy when the round ends. A new file is written only when the author asks to keep both versions.
 
-**Record what the author corrected about the voice.** After applying a round, decide what it changed: how the text reads (voice, tone, style, structure) or what it says (a position, an argument, a fact, a cut of material). For how it reads, follow the `writer-calibrate` skill (its `SKILL.md` is `../writer-calibrate/SKILL.md`, relative to this skill's folder) from its Step 2, with `drafts/.before-edit.md` as the draft (and the slug of the real draft in the heading) and, as the correction, the author's words or the text they dictated. It regenerates nothing and records only what the author confirms. For what it says, record nothing; when it is a position, add one line pointing to `pmap-faq` (eis-personal-map).
+**A correction stays in the text it was made for.** Editing a draft changes that draft and nothing else: do not record it in `voice/corrections.md`, and do not offer to. Only when the author asks to keep it for future pieces ("calibra com isso", "aprende com essa correção") follow the `writer-calibrate` skill (its `SKILL.md` is `../writer-calibrate/SKILL.md`, relative to this skill's folder) from its Step 2.
 
 ## What this skill never does
 
 - Ask which channel, or block because a channel is not configured.
 - Generate more than once per request.
-- Rewrite the draft for taste (the bounded humanizer pass, cutting to fit the limit and, with a brief, the trace cut are the only edits; all three drop or fix, never add).
+- Rewrite the draft for taste (the bounded humanizer pass, the fact check, cutting to fit the limit and, with a brief, the trace cut are the only edits; they drop or fix, and add only what the fact check lists).
 - Mix sample sets, or pick samples by topic.
 - Summarize or describe the samples or the corrections in the prompt, or put the author's fingerprint in it or use it to edit the draft.
 - Invent a position the author did not state in the request or in the personal map, or read the personal map's files instead of using the lookup.
-- Structure the piece as commentary on its sources, or name, quote, link or agree with a source the author did not ask to cite.
-- Write a point a brief lists in `Open gaps`, or cite a source a brief does not list.
-- Record a voice correction the author did not confirm, or record a change of content as a voice correction.
+- Write in `## User rules` a rule the author did not state, or a correction of style, tone or structure.
+- Present an invented example, number or case as real.
+- Structure the piece as commentary on its sources, or say or imply that it was based on or inspired by one.
+- Write a point a brief lists in `Open gaps`, or cite a source that neither the brief lists nor the author supplied.
+- Turn a correction of a text into a rule for future pieces when the author did not ask for it.
 - Save the eval report, or read an earlier one.
 - Combine the eval axes into a score or decide for the author whether the draft is good.

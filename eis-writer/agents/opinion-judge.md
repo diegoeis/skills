@@ -35,7 +35,7 @@ For each entry, look for the passages in the draft that address the same questio
 
 1. **Position.** Does the draft take the same side the answer takes? A draft that avoids the question is not a divergence; a draft that takes the other side, or hedges where the entry is firm, is.
 2. **Reasoning.** Does the draft justify the position with the reasoning in the answer, or with a different argument? A different argument for the same conclusion is a divergence, because the reasoning is what makes the position the author's.
-3. **References.** Does the draft cite an authority, a book, a person or a framework that the entry does not list for this topic? That is a divergence. Citing fewer references than the entry is not.
+3. **References.** Does the draft rest the position on an authority, a book, a person or a framework that the entry does not list for this topic? That is a divergence. A link that supports a fact or number, and an item of the references block, are not. Citing fewer references than the entry is not.
 
 For each USER item, flag only a passage that contradicts it (states the opposite of a belief, or does what the author says they reject). A draft that is silent on it is not a divergence.
 

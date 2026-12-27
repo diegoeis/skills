@@ -31,7 +31,7 @@ No pointer file, no lookup in `~/.claude/` by the skill itself, no walking up pa
 
 ```
 <DATA_ROOT>/
-  AGENTS.md                    # what this folder is and how agents behave in it; from template at setup, never overwritten
+  AGENTS.md                    # points to the files here and holds the user's own rules (see User rules); from template at setup, never overwritten
   CLAUDE.md                    # points to AGENTS.md; from template at setup, never overwritten
   config.json
   voice/
@@ -43,11 +43,21 @@ No pointer file, no lookup in `~/.claude/` by the skill itself, no walking up pa
     sources.md                 # where writer-ideate looks for themes; written by the author, from template at setup (format: ideation-sources.md)
     briefs/<YYYY-MM-DD>-<slug>.md  # one brief per picked theme, saved by writer-ideate, read by writer-create --brief
   drafts/<YYYY-MM-DD>-<slug>.md   # the channel is in the frontmatter, not in the name
-  drafts/.before-edit.md       # exists only during an edit round: the draft as it was, for writer-calibrate; deleted when the round ends
+  drafts/.before-edit.md       # exists only during an edit round that also calibrates: the draft as it was; deleted when the round ends
   .eval-positions.md           # only with --eval; the positions block the judge checks, overwritten on every run
 ```
 
 The author's positions are not here. They live in the eis-personal-map plugin and are read through `pmap-faq --lookup`; see `personal-map.md`.
+
+## User rules
+
+The `## User rules` section of the workspace's `AGENTS.md` holds the specific rules the user states for their pieces and their flow: a subject or example to avoid, what a channel always needs, where a kind of piece is saved.
+
+- **Read**: `writer-create` and `writer-ideate` read the section at the start of every run and follow the rules that apply. The current request wins over a rule.
+- **Write**: `writer-create`, `writer-ideate`, `writer-calibrate`, or any agent working in the folder adds a rule when the user states one meant to last ("não use mais X nos exemplos", "sempre faça Y nos posts"). One bullet, in the user's words, with the date. Say in one line that it was saved. A request about the current piece only is not a rule. Doubt: ask.
+- **Same subject as an existing rule**: replace that bullet instead of adding a second one. When the user takes a rule back, remove it.
+- **Not here**: how the author writes (style, tone, structure) goes to `voice/corrections.md` through `writer-calibrate`, only when the user asks to keep it, and a position goes to `pmap-faq`. Never write a rule the user did not state, one that contradicts the voice files, or a description of the author's style.
+- The section is missing from an older `AGENTS.md`: add it at the end and leave the rest as it is.
 
 ## `config.json`
 
