@@ -285,8 +285,17 @@ def _page(svg, scripts=""):
             f"<style>body{{margin:0}}svg{{display:block}}</style><body>{svg}")
 
 
+def _embed_fonts(svg):
+    """Put the @import of FONTS right after the root <svg> tag, so the .svg file loads Geist
+    by itself when it opens outside the render (a browser with network)."""
+    style = f'<style>@import url("{html.escape(FONTS, quote=False)}");</style>'
+    end = svg.index(">") + 1
+    return svg[:end] + style + svg[end:]
+
+
 def draw(out, scene, title, subtitle=None, size=None, signature=None):
-    """Write <out>.png and <out>.svg (editable, as rendered), with the frame around the scene:
+    """Write <out>.png (2x, the image the user gets) and <out>.svg (editable, as rendered, with
+    the @import of the Geist fonts), with the frame around the scene:
     the title (required), the subtitle (optional) and the signature (optional, only when the
     user asks for one). size = (width, height); the default is the canvas tokens, 960 x 540.
     Stop when a text leaves the canvas or does not fit, an element touches the frame, or a chart is not drawn."""
@@ -315,6 +324,7 @@ def draw(out, scene, title, subtitle=None, size=None, signature=None):
         png = out.with_name(out.name + ".png")
         subprocess.run(base + ["--force-device-scale-factor=2", f"--screenshot={png}", source.as_uri()],
                        capture_output=True, timeout=90, check=True)
-    out.with_name(out.name + ".svg").write_text(final, encoding="utf-8")
+    editable = out.with_name(out.name + ".svg")
+    editable.write_text(_embed_fonts(final), encoding="utf-8")
     used = html.unescape(re.search(r'data-font="([^"]*)"', dom)[1])
-    print(f"{png} | font: {used}")
+    print(f"{png} | font: {used} | editable: {editable}")

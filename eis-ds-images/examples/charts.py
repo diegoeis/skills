@@ -49,6 +49,8 @@ s = plot(0, b.top + 10, 960, 270, """{
   ]}""", week)
 draw(OUT / "bars", s, head, sub)
 
-# The examples are only SVG: remove the PNGs that draw() also writes.
-for name in ("line-chart", "bars"):
-    (OUT / f"{name}.png").unlink(missing_ok=True)
+# The repo keeps the examples only as SVG: in examples/, remove the PNGs that draw() also writes.
+# In any other folder the PNGs stay, as in a real run.
+if OUT.resolve() == Path(__file__).resolve().parent:
+    for name in ("line-chart", "bars"):
+        (OUT / f"{name}.png").unlink(missing_ok=True)
