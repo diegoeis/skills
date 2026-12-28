@@ -64,7 +64,8 @@ def font(name):
 
 INK, MUTED, LINE = token("colors.ink"), token("colors.muted"), token("colors.line")
 ACCENT, ACCENT_TEXT = token("colors.accent"), token("colors.accent-text")
-CANVAS, WHITE = token("colors.canvas"), token("colors.white")
+ON_ACCENT = token("colors.on-accent")
+CANVAS, SURFACE = token("colors.canvas"), token("colors.surface")
 GREYS = tuple(token(f"colors.scale.step-{i}") for i in range(1, 5))
 FALLBACK = "Helvetica, Arial, sans-serif"
 SANS = f'{token("typography.body-md.fontFamily")}, {FALLBACK}'
@@ -144,15 +145,16 @@ def dot(x, y, r=6.75, color=ACCENT):
     return f'<circle cx="{x}" cy="{y}" r="{r}" fill="{color}"/>'
 
 
-def box(x, y, w, h, value="", size=None, fill=WHITE, stroke=INK, dashed=False):
-    """Rounded box with centred text. Break lines with \\n."""
+def box(x, y, w, h, value="", size=None, fill=SURFACE, stroke=INK, dashed=False):
+    """Rounded box with centred text. Break lines with \\n. On an ACCENT fill the text is ON_ACCENT."""
     size = size or font("body-lg")[0]
     lines = value.split("\n")
     step = size * 1.4
     top = y + h / 2 - (len(lines) - 1) * step / 2 + size * 0.35
     out = (f'<rect x="{x}" y="{y}" width="{w}" height="{h}" rx="{px("rounded.md"):g}" fill="{fill}" '
            f'stroke="{stroke}" stroke-width="{OUTLINE:g}" {DASH if dashed else ""}/>')
-    return out + "".join(text(x + w / 2, top + i * step, line, size, INK, "middle", fit=w - 24)
+    color = ON_ACCENT if fill == ACCENT else INK
+    return out + "".join(text(x + w / 2, top + i * step, line, size, color, "middle", fit=w - 24)
                          for i, line in enumerate(lines) if line)
 
 
@@ -161,7 +163,7 @@ def ellipse(x, y, rx, ry, value, accent=False):
     if accent:
         size, weight = font("state-label")
         shape = f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{ACCENT}"/>'
-        return shape + text(x, y + 8, value, size, INK, "middle", weight=weight, fit=2 * rx - 24)
+        return shape + text(x, y + 8, value, size, ON_ACCENT, "middle", weight=weight, fit=2 * rx - 24)
     shape = (f'<ellipse cx="{x}" cy="{y}" rx="{rx}" ry="{ry}" fill="{CANVAS}" '
              f'stroke="{MUTED}" stroke-width="{OUTLINE:g}" {DASH}/>')
     return shape + text(x, y + 7, value, 22, MUTED, "middle", fit=2 * rx - 24)
@@ -194,7 +196,7 @@ def plot_theme():
     label = {"fontFamily": MONO, "fontSize": font("label-md")[0], "fill": MUTED}
     return {
         "ink": INK, "muted": MUTED, "line": LINE, "accent": ACCENT, "accentText": ACCENT_TEXT,
-        "canvas": CANVAS, "white": WHITE, "scale": list(GREYS), "sans": SANS, "mono": MONO,
+        "onAccent": ON_ACCENT, "canvas": CANVAS, "surface": SURFACE, "scale": list(GREYS), "sans": SANS, "mono": MONO,
         "radius": px("rounded.sm"), "outline": OUTLINE, "divider": DIVIDER,
         "options": {
             "style": {"fontFamily": MONO, "fontSize": f'{font("label-sm")[0]:g}px', "color": MUTED,

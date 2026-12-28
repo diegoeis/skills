@@ -20,7 +20,7 @@ for a, b in (("L", "R"), ("T", "R"), ("T", "L")):
     defs += f'<clipPath id="c{a}{b}">{inner}</clipPath>'
 defs += "</defs>"
 # area common to the 3: fill, then an accent edge from each circle, clipped to the other two
-s = defs + disc("T", f'fill="{WHITE}" clip-path="url(#cLR)"')
+s = defs + disc("T", f'fill="{SURFACE}" clip-path="url(#cLR)"')
 for k, pair in (("T", "LR"), ("L", "TR"), ("R", "TL")):
     s += disc(k, f'fill="none" stroke="{ACCENT}" stroke-width="{OUTLINE}" clip-path="url(#c{pair})"')
 ```
@@ -37,19 +37,23 @@ for k, pair in (("T", "LR"), ("L", "TR"), ("R", "TL")):
 - When a line does not fit, break it into more lines (keep the order of the words) or move the block to a wider height. Do not go below the minimum type sizes of `DESIGN.md`.
 - Lens-shaped areas get narrow fast towards their ends: put the longest line in the widest part.
 
-## Dark background
+## Light background
 
-`DESIGN.md` has only the light theme. When the user asks for a dark version, render against dark tokens and say that the palette is a proposal, not an eis-ds value:
+`DESIGN.md` has the dark theme, the default. When the user asks for a light version (for a light page or a print), render against these light tokens:
 
-| Token | Light | Dark |
+| Token | Dark (default) | Light |
 |---|---|---|
-| canvas | `#f7f7f7` | `#111111` |
-| white (inside of shapes) | `#ffffff` | `#1c1c1c` |
-| ink | `#111111` | `#f7f7f7` |
-| muted | `#6d6d6d` | `#a3a3a3` |
-| line, scale step-1 | `#cfcfcf`, `#dddddd` | `#3d3d3d` |
-| scale step-2 | `#a3a3a3` | `#6d6d6d` |
-| accent-text | `#b5400c` | `#f35919` (the dark orange is unreadable on black) |
+| canvas | `#111111` | `#f7f7f7` |
+| surface (inside of shapes) | `#1c1c1c` | `#ffffff` |
+| ink | `#f7f7f7` | `#111111` |
+| muted | `#a3a3a3` | `#6d6d6d` |
+| line | `#3d3d3d` | `#cfcfcf` |
+| scale step-1 | `#3d3d3d` | `#dddddd` |
+| scale step-2 | `#6d6d6d` | `#a3a3a3` |
+| accent | `#f35919` | `#f35919` |
+| accent-text | `#f35919` | `#b5400c` (the bright orange is hard to read as text on light grey) |
+| on-accent | `#111111` | `#111111` |
 
 - Change the tokens, not the scene: copy the current `scripts/` and `DESIGN.md` of the skill into one temporary folder in the same run, swap the hex values in the copied front matter, and run the scene against the copied kit (the kit reads `../DESIGN.md` next to itself). This also themes Plot charts, because `plot_theme()` reads the same tokens. A regex over the scene string misses the Plot theme.
-- Text on an accent fill stays dark (`#111111`), as in the light theme.
+- Swap each token by its name, not by its hex value: in the dark theme some tokens share a value (`line` and `scale.step-1`, `accent` and `accent-text`).
+- Text on an accent fill stays dark (`on-accent`, `#111111`) in both themes.

@@ -4,16 +4,17 @@ name: eis-ds images
 description: Visual language of eis-ds applied to images for articles, posts, documents and slides.
 colors:
   primary: "{colors.ink}"
-  canvas: "#f7f7f7"
-  white: "#ffffff"
-  ink: "#111111"
-  muted: "#6d6d6d"
-  line: "#cfcfcf"
+  canvas: "#111111"
+  surface: "#1c1c1c"
+  ink: "#f7f7f7"
+  muted: "#a3a3a3"
+  line: "#3d3d3d"
   accent: "#f35919"
-  accent-text: "#b5400c"
+  accent-text: "#f35919"
+  on-accent: "#111111"
   scale:
-    step-1: "#dddddd"
-    step-2: "#a3a3a3"
+    step-1: "#3d3d3d"
+    step-2: "#6d6d6d"
     step-3: "{colors.muted}"
     step-4: "{colors.ink}"
 typography:
@@ -67,7 +68,7 @@ spacing:
 
 ## Overview
 
-An equipment manual that someone made too beautiful: thin black line on light grey, a lot of empty space, clear type and one orange mark.
+An equipment manual that someone made too beautiful: thin light line on near-black, a lot of empty space, clear type and one orange mark.
 
 The direction is minimalist retrofuturism. It takes the precision of technical drawings, lab instruments and electronics from the 60s to the 90s, and draws them with today's restraint. The image feels calm, exact and flat.
 
@@ -83,16 +84,18 @@ The direction is minimalist retrofuturism. It takes the precision of technical d
 | Role | Token | Use |
 |---|---|---|
 | Canvas | `canvas` | Background of every image |
-| White | `white` | Inside of shapes that hold content |
+| Surface | `surface` | Inside of shapes that hold content, one step lighter than the canvas |
 | Ink | `ink` (also `primary`) | Main text, outlines, arrows, data |
 | Muted | `muted` | Secondary text, dashed outlines |
 | Line | `line` | Dividers, guides, ticks |
 | Greys | `scale.step-1` to `scale.step-4` | Steps of a scale, from low to high |
 | Accent | `accent` | The one point that matters |
-| Accent text | `accent-text` | Orange text on a light background |
+| Accent text | `accent-text` | Orange text on the canvas or on a surface |
+| On accent | `on-accent` | Text on an accent fill |
 
 - The accent covers about 5% of the image or less. It marks one role: the result, the exception, the turning point or the chosen option. The same role can have two marks (two results of one cause).
-- Text on an accent fill is ink, never white.
+- Text on an accent fill is `on-accent` (dark), never ink.
+- The dark theme is the default. A light version is an alternative, in `references/composition-recipes.md`.
 - When nothing stands out from the rest, the image has no accent.
 
 ## Typography
@@ -103,7 +106,7 @@ The direction is minimalist retrofuturism. It takes the precision of technical d
 | Heading of a part | `headline-md` | Ink |
 | Text in a shape | `body-lg`, from 18 to 22 | Ink |
 | Note | `body-md`, from 18 to 20 | Muted |
-| Text in an accent state | `state-label` | Ink |
+| Text in an accent state | `state-label` | On accent |
 | Label, axis, unit, technical detail | `label-md` or `label-sm` | Muted |
 | Protagonist number | `number-display` or larger | Ink |
 
