@@ -41,7 +41,7 @@ Some requests are not a generation from samples, or carry extra rules. Read the 
 - A source text turned into the author's own arguments for an internal discussion, not a publishable piece: `../../references/argument-notes.md`, followed instead of Steps 2 to 5.
 - A message sent in the author's name (Slack, email, WhatsApp): a normal generation, plus `../../references/short-messages.md`.
 - A piece that teaches a concept, standard or practice: a normal generation, plus `../../references/explanatory-pieces.md`.
-- An image or diagram for a piece: `../../references/article-diagrams.md`. In the visual style of a design system the author names: also `references/images-from-a-design-system.md` (in this skill's folder).
+- An image or diagram for a piece: `../../references/article-diagrams.md` decides what to draw. The skill that the user rules name for images draws it, and replaces the build steps of that reference. With no such skill, and a design system the author names: also `references/images-from-a-design-system.md` (in this skill's folder).
 - An existing draft to redo ("refaça esse texto", with a path): a normal generation, plus "Redoing an existing draft" below.
 
 Read `../../references/channel-limits.md` and resolve the **character limit** and the **sample set** from the channel. Never ask which channel; never stop because the channel is not in `config.json`.
