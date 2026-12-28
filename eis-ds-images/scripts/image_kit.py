@@ -1,7 +1,9 @@
 """Tokens and basic shapes for images in the visual style of eis-ds.
 
 Every function returns SVG. A scene is the sum of those strings, passed to draw().
-Coordinates are pixels on a canvas 1000 wide. The PNG comes out at double size.
+Coordinates are pixels on a canvas of 960 x 540 (16:9) by default; draw(size=(w, h))
+takes another size. The PNG comes out at double size. draw() draws the frame (title,
+optional subtitle, optional signature); the scene draws only the body, inside body().
 The tokens come from the front matter of ../DESIGN.md, which also gives the meaning
 of each token and shape. Charts use Observable Plot: see plot() and plot_theme().
 """
@@ -13,6 +15,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from collections import namedtuple
 from pathlib import Path
 
 DESIGN = Path(__file__).resolve().parent.parent / "DESIGN.md"
@@ -71,7 +74,8 @@ FALLBACK = "Helvetica, Arial, sans-serif"
 SANS = f'{token("typography.body-md.fontFamily")}, {FALLBACK}'
 MONO = f'{token("typography.label-md.fontFamily")}, {FALLBACK}'
 OUTLINE, DIVIDER, DATA = (px(f"spacing.stroke.{k}") for k in ("outline", "divider", "data"))
-WIDTH, MARGIN = int(px("spacing.canvas-width")), px("spacing.margin")
+WIDTH, HEIGHT = int(px("spacing.canvas-width")), int(px("spacing.canvas-height"))
+MARGIN, MARGIN_BOTTOM = px("spacing.margin"), px("spacing.margin-bottom")
 DASH = 'stroke-dasharray="5 5"'
 HEAD, HEAD_ANGLE = 11, 0.5  # arrow head: leg length in px, half-angle in radians
 
@@ -102,19 +106,39 @@ def text(x, y, value, size=None, color=INK, anchor="start", mono=False, weight=4
             f'font-weight="{weight}" font-family="{family}"{spacing}{limit}>{html.escape(value, quote=False)}</text>')
 
 
-def title(value):
+# The frame: title at the top left, subtitle under it, signature at the bottom right.
+TITLE_Y = round(MARGIN + 0.8 * font("headline-display")[0])      # title baseline
+SUBTITLE_Y = round(TITLE_Y + 0.82 * font("headline-display")[0])  # subtitle baseline
+
+Body = namedtuple("Body", "left top right bottom width height cx cy")
+
+
+def body(subtitle=None, signature=None, size=None):
+    """Free area of the body: where the scene draws. Pass the same subtitle, signature
+    and size that go to draw(). It starts `margin` below the last line of the frame and
+    ends `margin-bottom` above the bottom edge, or above the signature row when there
+    is a signature. Every shape and every text baseline of the scene stays inside it."""
+    w, h = size or (WIDTH, HEIGHT)
+    top = (SUBTITLE_Y if subtitle else TITLE_Y) + MARGIN
+    bottom = h - MARGIN_BOTTOM * (2 if signature else 1)
+    return Body(MARGIN, top, w - MARGIN, bottom, w - 2 * MARGIN, bottom - top,
+                w / 2, (top + bottom) / 2)
+
+
+def _frame(title, subtitle, signature, w, h):
     size, weight = font("headline-display")
-    return text(MARGIN, 86, value, size, weight=weight)
+    out = text(MARGIN, TITLE_Y, title, size, weight=weight, fit=w - 2 * MARGIN)
+    if subtitle:
+        out += text(MARGIN, SUBTITLE_Y, subtitle, font("label-md")[0], MUTED, mono=True, fit=w - 2 * MARGIN)
+    if signature:
+        out += text(w - MARGIN, h - MARGIN_BOTTOM, signature, font("label-sm")[0], MUTED, "end", mono=True)
+    return f'<g data-frame="1">{out}</g>'
 
 
-def subtitle(value):
-    """Mono line under the title."""
-    return text(MARGIN, 122, value, font("label-md")[0], MUTED, mono=True)
-
-
-def note(y, value, size=None):
-    """Muted centred line: the conclusion of the image or of one part."""
-    return text(WIDTH // 2, y, value, size, MUTED, "middle")
+def note(y, value, size=None, x=None):
+    """Muted centred line: the conclusion of the image or of one part.
+    x defaults to the centre of the default canvas; with another size use body(...).cx."""
+    return text(WIDTH / 2 if x is None else x, y, value, size, MUTED, "middle")
 
 
 def path(d, color=INK, width=OUTLINE, extra=""):
@@ -247,6 +271,10 @@ const root=document.querySelector('body>svg'),c=root.getBoundingClientRect(),W=c
 for(const t of root.querySelectorAll('text')){const r=t.getBoundingClientRect(),x=r.left-c.left,y=r.top-c.top;
 if(x<20||x+r.width>W-20||y<0||y+r.height>H)bad.push('outside the canvas: '+t.textContent);
 if(t.dataset.fit&&t.getBBox().width>+t.dataset.fit)bad.push('wider than its shape: '+t.textContent);}
+const box=e=>e.getBoundingClientRect(),hit=(a,b)=>a.left<b.right+8&&b.left<a.right+8&&a.top<b.bottom+8&&b.top<a.bottom+8;
+const frame=[...root.querySelectorAll('g[data-frame] text')];
+for(const t of root.querySelectorAll('g[data-scene] :is(text,rect,circle,ellipse,path,line,polyline,polygon)'))for(const f of frame)
+if(hit(box(t),box(f)))bad.push('touches the frame ('+f.textContent+'): '+(t.textContent||t.tagName+' outside body()'));
 document.body.dataset.font=[...document.fonts].some(f=>f.status==='loaded')?'Geist':'Helvetica (Geist did not load)';
 document.body.dataset.svg=new XMLSerializer().serializeToString(root);
 document.body.dataset.check=bad.join(' | ')||'ok';})})</script>"""
@@ -257,17 +285,23 @@ def _page(svg, scripts=""):
             f"<style>body{{margin:0}}svg{{display:block}}</style><body>{svg}")
 
 
-def draw(out, height, scene):
-    """Write <out>.png and <out>.svg (editable, as rendered). Stop when a text does not fit
-    or a chart is not drawn."""
+def draw(out, scene, title, subtitle=None, size=None, signature=None):
+    """Write <out>.png and <out>.svg (editable, as rendered), with the frame around the scene:
+    the title (required), the subtitle (optional) and the signature (optional, only when the
+    user asks for one). size = (width, height); the default is the canvas tokens, 960 x 540.
+    Stop when a text leaves the canvas or does not fit, an element touches the frame, or a chart is not drawn."""
+    if not title or not title.strip():
+        raise SystemExit("draw() needs a title")
+    width, height = size or (WIDTH, HEIGHT)
     out = Path(out).expanduser()
     out.parent.mkdir(parents=True, exist_ok=True)
-    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{WIDTH}" height="{height}" '
-           f'viewBox="0 0 {WIDTH} {height}"><rect width="{WIDTH}" height="{height}" fill="{CANVAS}"/>{scene}</svg>')
+    svg = (f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+           f'viewBox="0 0 {width} {height}"><rect width="{width}" height="{height}" fill="{CANVAS}"/>'
+           f'<g data-scene="1">{scene}</g>{_frame(title, subtitle, signature, width, height)}</svg>')
     scripts = f'<script src="{D3_JS}"></script><script src="{PLOT_JS}"></script>' if "data-plot=" in scene else ""
     theme = f"<script>const T={json.dumps(plot_theme())};</script>"
     base = [chrome(), "--headless=new", "--disable-gpu", "--hide-scrollbars",
-            "--virtual-time-budget=8000", f"--window-size={WIDTH},{height}"]
+            "--virtual-time-budget=8000", f"--window-size={width},{height}"]
     with tempfile.TemporaryDirectory() as folder:
         source = Path(folder) / "scene.html"
         source.write_text(_page(svg, scripts) + theme + RUN, encoding="utf-8")

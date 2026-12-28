@@ -4,7 +4,8 @@ Forms that the kit has no function for. Each recipe uses only `circle`, `text`, 
 
 ## Venn with 3 sets
 
-- Same radius `r` for the 3 circles, centres on an equilateral triangle with side `d`. On a 1000 px canvas the margins give `r + d/2 ≤ 450`. Top centre `(500, 50 + r)`, bottom centres `(500 ± d/2, top_y + d·sin 60°)`, canvas height `bottom_y + r + 40`.
+- Same radius `r` for the 3 circles, centres on an equilateral triangle with side `d`, inside `b = body(...)`: `r + d/2 ≤ b.width / 2` and `2r + d·sin 60° ≤ b.height`. Top centre `(b.cx, b.top + r)`, bottom centres `(b.cx ± d/2, top_y + d·sin 60°)`.
+- **A Venn with text in its areas does not fit in 16:9.** The 960 × 540 canvas leaves a body of about 365 px high, which gives `r` ≈ 125 (with `d = r`): too small for lists of words in the areas (the sizes below assume `r` ≈ 300 and `d` ≈ 300, a body about 900 wide and 860 high). Then remove text (keep only the set names and the protagonist of the centre) or, when the user wants all the text, ask for a larger canvas, for example `size=(1000, 1050)`. Tell the user which one you did: the size is the user's choice.
 - Choose `d` from the text, not from the source image: with `d ≈ 1.17 × r` (r ≈ 280) the pairwise lenses are too narrow for lists of words in Geist Mono 14, and lines touch the circles. When the overlap areas hold text, start with more overlap (`d ≈ r`, r ≈ 300) and widen only if the outer areas become too small.
 - Circles: ink outline, no fill. The sets are equal, so they get the same style.
 - Mark an overlap area with nested `clipPath`, not with a hand-made arc path:

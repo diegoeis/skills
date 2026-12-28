@@ -1,7 +1,8 @@
 """Write the chart examples line-chart.svg and bars.svg. Run: python3 examples/charts.py OUTPUT_FOLDER
 
 Model for charts: Observable Plot draws each chart with the theme T (see plot() in
-scripts/image_kit.py). The subjects and numbers are fictional.
+scripts/image_kit.py), inside the body of the frame (see body()). The subjects and numbers
+are fictional. line-chart also shows the place of a signature, with a neutral text.
 """
 import sys
 from pathlib import Path
@@ -13,8 +14,9 @@ OUT = Path(sys.argv[1])
 
 # Behaviour over time: no numbers, the accent on the stretch that matters.
 rise = [{"x": x, "y": 0.03 + 0.74 * (1 - (1 - x / 52) ** 3)} for x in range(1, 53, 2)]
-s = title("Learning reaches a plateau")
-s += plot(0, 140, 1000, 340, """{
+head, sub, sign = "Learning reaches a plateau", "skill over practice, a behaviour without numbers", "example.com"
+b = body(sub, sign)
+s = plot(0, b.top, 960, b.height, """{
   marginLeft: 70, marginRight: 60, marginTop: 10, marginBottom: 30,
   x: {domain: [0, 100], axis: null}, y: {domain: [0, 1], axis: null},
   marks: [
@@ -28,13 +30,14 @@ s += plot(0, 140, 1000, 340, """{
     Plot.text(["the same practice stops working"],
               {...T.accentLabel, x: 52, y: 0.77, dy: -24, textAnchor: "start", lineAnchor: "bottom"})
   ]}""", rise)
-draw(OUT / "line-chart", 520, s)
+draw(OUT / "line-chart", s, head, sub, signature=sign)
 
 # Quantities: bars from a common zero, labels next to the data.
-s = title("Where the week goes") + subtitle("hours per week, fictional data")
+head, sub = "Where the week goes", "hours per week, fictional data"
+b = body(sub)
 week = [{"label": "Meetings", "hours": 16}, {"label": "Messages", "hours": 11},
         {"label": "Planned work", "hours": 8}, {"label": "Reviews", "hours": 5}]
-s += plot(0, 157, 1000, 248, """{
+s = plot(0, b.top + 10, 960, 270, """{
   marginLeft: 254, marginRight: 62, marginTop: 0, marginBottom: 0,
   x: {domain: [0, 18], axis: null},
   y: {domain: data.map(d => d.label), axis: null, paddingInner: 0.42, paddingOuter: 0.21},
@@ -44,7 +47,7 @@ s += plot(0, 157, 1000, 248, """{
     Plot.text(data, {...T.text, x: 0, y: "label", text: "label", dx: -24, textAnchor: "end"}),
     Plot.text(data, {...T.label, fontSize: 18, x: "hours", y: "label", text: "hours", dx: 16, textAnchor: "start"})
   ]}""", week)
-draw(OUT / "bars", 440, s)
+draw(OUT / "bars", s, head, sub)
 
 # The examples are only SVG: remove the PNGs that draw() also writes.
 for name in ("line-chart", "bars"):

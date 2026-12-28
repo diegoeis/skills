@@ -54,7 +54,8 @@ rounded:
   sm: 2px
   md: 10px
 spacing:
-  canvas-width: 1000px
+  canvas-width: 960px
+  canvas-height: 540px
   margin: 50px
   margin-bottom: 40px
   arrow-gap: 12px
@@ -103,6 +104,8 @@ The direction is minimalist retrofuturism. It takes the precision of technical d
 | Role | Token | Colour |
 |---|---|---|
 | Title | `headline-display` | Ink |
+| Subtitle | `label-md` | Muted |
+| Signature | `label-sm` | Muted |
 | Heading of a part | `headline-md` | Ink |
 | Text in a shape | `body-lg`, from 18 to 22 | Ink |
 | Note | `body-md`, from 18 to 20 | Muted |
@@ -116,9 +119,13 @@ The direction is minimalist retrofuturism. It takes the precision of technical d
 
 ## Layout
 
-- The canvas is `canvas-width` wide and is exported at double size. The height follows the content.
-- Margin of `margin` on the left and right, and about `margin-bottom` below the last element.
-- Title at the top left. The drawing below it, on an implicit grid: equal shapes have equal sizes, gaps repeat, edges align.
+- The canvas is 16:9 by default: `canvas-width` × `canvas-height` (960 × 540, the size of a slide). It is exported at double size. Use another size only when the user asks for one; the content adapts to the canvas, not the canvas to the content.
+- Every image has the same frame:
+  - **Title**, required, at the top left, on the `margin`. It says the idea of the image.
+  - **Subtitle**, optional, under the title. It says what the image shows, the unit and the source when there is data.
+  - **Signature**, optional, only when the user asks for one (a site, a name, a handle). It has a fixed place: the bottom right corner, its end on the right `margin` and its baseline `margin-bottom` above the bottom edge.
+- The drawing goes in the body: `margin` below the last line of the frame, `margin` on the left and right, and `margin-bottom` above the bottom edge (twice that with a signature). The drawing sits on an implicit grid: equal shapes have equal sizes, gaps repeat, edges align.
+- When the content does not fit in the body, remove text or split the image in two. A larger canvas is the user's choice.
 - Reading goes from left to right, then from top to bottom.
 - Space separates groups. When space is not enough, use one thin divider.
 - A closing note, when there is one, says the conclusion in one line.

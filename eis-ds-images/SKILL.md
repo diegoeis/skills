@@ -22,10 +22,11 @@ The images have a dark background by default. When the user asks for a light bac
 
 1. **Find the idea.** Read the text the image is for. Write in one sentence what the reader must understand from the image. When the user did not say which images to make, list the candidates (where, what it shows, why) and let the user choose.
 2. **Choose the form** from the idea, with the section "Form follows the idea" of `DESIGN.md`. When the user gives an existing image, its content is the spec: keep its elements, connections, order and texts, and change only the look. Keep its texts word for word, typos included, and name the doubtful ones to the user: a silent fix is invented content. You may break a list of words into more lines so it fits, but keep the order. When an element breaks a rule of `DESIGN.md` (a paragraph, a second accent), leave it out or adapt it and say so.
-3. **Draw it.** Write a Python scene in a temporary folder that imports `scripts/image_kit.py` from this skill's folder, which holds the tokens and the basic shapes. Do not reuse a copy of the kit or the examples from an earlier run: an old copy does not get later changes to the skill (new tokens, Plot), so the image comes out in an old version. (The light version copies the kit on purpose, fresh, in the same run.) `examples/*.svg` are complete images in the style: read them and imitate their look. For a chart, start from the code in `examples/charts.py`. When the kit has no shape for the idea, compose it with `path`, `circle` and `text`, inside the rules of `DESIGN.md`. Recipes for forms that the kit does not cover (Venn and overlap areas, text inside a circle) and for a light-background version are in `references/composition-recipes.md`.
-4. **Render.** `draw()` writes a PNG at double size and an editable SVG of what was rendered. It prints the font in use. It stops with an error when a text leaves the canvas, does not fit in its shape, or a chart is not drawn. It checks only texts placed with `fit` (as in `box`). It does not check free text inside a circle or an overlap area: calculate the free width at each baseline before you place the text (`references/composition-recipes.md`).
-5. **Look at each PNG** and check it against the section "Checklist" of `DESIGN.md`. Fix it and render again until every item passes.
-6. **Show the images** to the user before you put them in a document or replace a file. Say which path drew each image: Plot, or by hand with the kit (a diagram such as a Venn is always by hand). Say when an image uses Helvetica or a chart drawn by hand, and name any text in it that did not come from the user's material.
+3. **Write the frame.** Every image has a title (required) and may have a subtitle. The title says the idea; the subtitle says what the image shows, the unit and the source when there is data. Add a signature (a site, a name, a handle) only when the user asks for one, with the text the user gave. The canvas is 960 × 540 (16:9); use another `size` only when the user asks for it.
+4. **Draw it.** Write a Python scene in a temporary folder that imports `scripts/image_kit.py` from this skill's folder, which holds the tokens and the basic shapes. Do not reuse a copy of the kit or the examples from an earlier run: an old copy does not get later changes to the skill (new tokens, Plot), so the image comes out in an old version. (The light version copies the kit on purpose, fresh, in the same run.) `examples/*.svg` are complete images in the style: read them and imitate their look. For a chart, start from the code in `examples/charts.py`. The scene draws only the body: `draw()` draws the title, the subtitle and the signature. Place every element inside `body(subtitle, signature, size)`, called with the same values that go to `draw()`. When the content does not fit in the body, remove text or split the image, and tell the user; a larger `size` is the user's choice. When the kit has no shape for the idea, compose it with `path`, `circle` and `text`, inside the rules of `DESIGN.md`. Recipes for forms that the kit does not cover (Venn and overlap areas, text inside a circle) and for a light-background version are in `references/composition-recipes.md`.
+5. **Render.** `draw()` writes a PNG at double size and an editable SVG of what was rendered. It prints the font in use. It stops with an error when a text leaves the canvas or does not fit in its shape, an element touches the title, subtitle or signature, or a chart is not drawn. It checks only texts placed with `fit` (as in `box`). It does not check free text inside a circle or an overlap area: calculate the free width at each baseline before you place the text (`references/composition-recipes.md`).
+6. **Look at each PNG** and check it against the section "Checklist" of `DESIGN.md`. Fix it and render again until every item passes.
+7. **Show the images** to the user before you put them in a document or replace a file. Say which path drew each image: Plot, or by hand with the kit (a diagram such as a Venn is always by hand). Say when an image uses Helvetica or a chart drawn by hand, and name any text in it that did not come from the user's material, the title and the subtitle included. Say that the images have no signature, unless the user asked for one.
 
 ## Scene
 
@@ -34,12 +35,19 @@ import sys
 sys.path.insert(0, "<path-to-this-skill>/scripts")
 from image_kit import *
 
-s = title("How a delay grows")
-s += box(50, 140, 380, 90, "A decision waits") + arrow(442, 185, 558, 185)
-s += box(570, 140, 380, 90, "The work stops", stroke=ACCENT)
-s += note(290, "The cost starts with the wait")
-draw("<output-folder>/delay", 330, s)
+b = body()                                   # free area: b.top, b.bottom, b.cx, b.cy...
+y = b.cy - 45
+s = box(50, y, 370, 90, "A decision waits") + arrow(432, y + 45, 528, y + 45)
+s += box(540, y, 370, 90, "The work stops", stroke=ACCENT)
+s += note(b.bottom - 20, "The cost starts with the wait")
+draw("<output-folder>/delay", s, "How a delay grows")
 ```
+
+`draw(out, scene, title, subtitle=None, size=None, signature=None)`:
+
+- `title` is required. `subtitle` is one mono line under it.
+- `size=(width, height)` changes the canvas. The default comes from `DESIGN.md` (`canvas-width` × `canvas-height`). With another size, use `body(..., size=size)` and `note(..., x=b.cx)`.
+- `signature="text"` puts the text in the bottom right corner, always in the same place and style. Pass it only when the user asks for a signature. With a signature, the body ends higher: pass the same text to `body()`.
 
 ## Charts
 
@@ -47,20 +55,21 @@ A chart (line, bars, points on two axes) is drawn by [Observable Plot](https://o
 
 ```python
 week = [{"label": "Meetings", "hours": 16}, {"label": "Reviews", "hours": 5}]
-s = title("Where the week goes")
-s += plot(50, 150, 900, 140, """{
+sub = "hours per week, fictional data"
+b = body(sub)
+s = plot(50, b.top, 860, 140, """{
   marginLeft: 180, marginRight: 60,
   x: {axis: null}, y: {domain: data.map(d => d.label), axis: null, padding: 0.4},
   marks: [Plot.barX(data, {x: "hours", y: "label", rx: T.radius, fill: T.ink}),
           Plot.text(data, {...T.text, x: 0, y: "label", text: "label", dx: -24, textAnchor: "end"}),
           Plot.text(data, {...T.label, x: "hours", y: "label", text: "hours", dx: 16, textAnchor: "start"})]}""",
           week)
-draw("<output-folder>/week", 330, s)
+draw("<output-folder>/week", s, "Where the week goes", sub)
 ```
 
-- `plot(x, y, w, h, options, data)` puts the chart in that region of the canvas. Keep the region inside the margins: axis labels go to its edges.
+- `plot(x, y, w, h, options, data)` puts the chart in that region of the canvas. Keep the region inside `body()`: axis labels go to its edges.
 - `options` is a JavaScript object for `Plot.plot()`. In it, `data` is the data, and `T` is `plot_theme()`: the one theme of every chart, from the tokens of `DESIGN.md`. Do not set colours, fonts or line widths by hand: spread `T.dataLine` into data lines, `T.text` into texts, `T.label` and `T.accentLabel` into direct labels, `T.arrow` into arrows, and use `T.ink`, `T.accent` and `T.scale` as colours.
-- No legend, title or caption from Plot: put labels next to the data, and the title with `title()`.
+- No legend, title or caption from Plot: put labels next to the data, and the title, the unit and the source in the `title` and `subtitle` of `draw()`.
 
 **When the chart libraries do not load** (no network, CDN down), `draw()` stops with "chart not drawn: d3 or Plot did not load from the CDN". Then draw the chart by hand with the kit (`bar`, `curve`, `dot`, `arrow`, `text`), with the same rules, and tell the user that the chart was drawn by hand because Plot did not load.
 
