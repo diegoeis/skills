@@ -41,7 +41,8 @@ Some requests are not a generation from samples, or carry extra rules. Read the 
 - A source text turned into the author's own arguments for an internal discussion, not a publishable piece: `../../references/argument-notes.md`, followed instead of Steps 2 to 5.
 - A message sent in the author's name (Slack, email, WhatsApp): a normal generation, plus `../../references/short-messages.md`.
 - A piece that teaches a concept, standard or practice: a normal generation, plus `../../references/explanatory-pieces.md`.
-- An image or diagram for a piece: `../../references/article-diagrams.md`.
+- An image or diagram for a piece: `../../references/article-diagrams.md`. In the visual style of a design system the author names: also `references/images-from-a-design-system.md` (in this skill's folder).
+- An existing draft to redo ("refaça esse texto", with a path): a normal generation, plus "Redoing an existing draft" below.
 
 Read `../../references/channel-limits.md` and resolve the **character limit** and the **sample set** from the channel. Never ask which channel; never stop because the channel is not in `config.json`.
 
@@ -122,7 +123,23 @@ With `--eval`, the report from `eval-report.md` follows. Then stop: no summary o
 
 Several pieces: print each body with its own path line, then the extra lines once.
 
+## Redoing an existing draft
+
+The author names a draft and asks for it again, often with no reason given. Do not ask what is wrong: run Steps 2 to 5 with these differences.
+
+1. Copy the file to the scratch folder first, and check right before writing that it has not changed since you read it. The new text replaces the old one in the same file, with the same name and `created` date.
+2. Take the topic, channel and thesis from the draft. Its other sentences are material, not recorded positions: an earlier generation may have written them.
+3. Diagnose the old draft against `authorship.md`, `corrections.md` and the user rules before writing. Check first whether its outline is one source's method in that source's order: then rebuild the order around the author's argument, because rewording the sentences leaves the piece a commentary on the source.
+4. Open every source again. A link already in the draft does not prove that the page states the fact.
+5. Keep an embedded image only where the new text still makes its point, and check that each path resolves. Leave the files of dropped images in place.
+6. After the text, say in a few lines what changed in the structure, which facts, sources and images left, and where the copy of the old version is.
+
 ## Edits the author asks for after delivery
+
+A question ("você consegue...?") or a request to see an example changes nothing in the draft: answer it or show the example, and edit only when the author asks for the edit.
+
+To link one of the author's own published articles, find the public URL by search or in the site's `sitemap-posts.xml`, and confirm that the page opens. Do not build the URL from the title: sites use different paths, and similar titles exist.
+
 
 Each round edits the draft file in place: one piece, one file, no `-v2`. Read the file again right before changing it: the author may have edited it in their own editor since you wrote it, and a stale copy overwrites their change. When the author asks to read the piece, show the body from the file verbatim, never a summary. Text the author dictates goes in verbatim. Apply only what was asked (see "Revision rounds" in `pre-writing-discussion.md`), and rewrite the `excerpt` only when it says something the body no longer says; a source the author supplies in a round also enters the references block. When the author asks to edit and to calibrate in the same message, first copy the file as it is to `drafts/.before-edit.md`, which `writer-calibrate` reads, and delete that copy when the round ends. A new file is written only when the author asks to keep both versions.
 
