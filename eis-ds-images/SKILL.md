@@ -8,22 +8,22 @@ author: Diego Eis
 
 Makes images that look like one family. The base is [eis-ds](https://diegoeis.github.io/eis-ds/), a minimal retrofuturist design system. The images take its visual language (colour, type, line, space) and not its interface components.
 
-`references/visual-guide.md` defines the style: what it is, what to do and what not to do. Read it in full before you draw.
+`DESIGN.md` defines the style, in the [DESIGN.md format](https://github.com/google-labs-code/design.md/blob/main/docs/spec.md): the tokens in its front matter, and what the style is, what to do and what not to do in its sections. Read it in full before you draw. `scripts/image_kit.py` reads the tokens from it, so a change in `DESIGN.md` changes every image.
 
 ## Needs
 
 - Python 3.9 or later, standard library only.
 - Chrome or Chromium, to turn the drawing into a PNG. Set `CHROME` to its path when it is not in a usual place.
-- Network, for the Geist fonts. With no network the images use Helvetica.
+- Network, for the Geist fonts and for the chart libraries (d3 and Observable Plot, from jsdelivr). With no network the images use Helvetica, and charts are drawn by hand (see "Charts").
 
 ## Steps
 
 1. **Find the idea.** Read the text the image is for. Write in one sentence what the reader must understand from the image. When the user did not say which images to make, list the candidates (where, what it shows, why) and let the user choose.
-2. **Choose the form** from the idea, with the table "Form follows the idea" of the guide. When the user gives an existing image, its content is the spec: keep its elements, connections, order and texts, and change only the look.
-3. **Draw it.** Write a Python scene in a temporary folder with `scripts/image_kit.py`, which holds the tokens and the basic shapes. `scripts/examples.py` has complete scenes to start from. When the kit has no shape for the idea, compose it with `path`, `circle` and `text`, inside the rules of the guide.
-4. **Render.** `draw()` writes a PNG at double size and an editable SVG. It prints the font in use. It stops with an error when a text leaves the canvas or does not fit in its shape.
-5. **Look at each PNG** and check it against the checklist at the end of the guide. Fix it and render again until every item passes.
-6. **Show the images** to the user before you put them in a document or replace a file. Say when an image uses Helvetica, and name any text in it that did not come from the user's material.
+2. **Choose the form** from the idea, with the section "Form follows the idea" of `DESIGN.md`. When the user gives an existing image, its content is the spec: keep its elements, connections, order and texts, and change only the look.
+3. **Draw it.** Write a Python scene in a temporary folder with `scripts/image_kit.py`, which holds the tokens and the basic shapes. `scripts/examples.py` has complete scenes to start from. When the kit has no shape for the idea, compose it with `path`, `circle` and `text`, inside the rules of `DESIGN.md`.
+4. **Render.** `draw()` writes a PNG at double size and an editable SVG of what was rendered. It prints the font in use. It stops with an error when a text leaves the canvas, does not fit in its shape, or a chart is not drawn.
+5. **Look at each PNG** and check it against the section "Checklist" of `DESIGN.md`. Fix it and render again until every item passes.
+6. **Show the images** to the user before you put them in a document or replace a file. Say when an image uses Helvetica or a chart drawn by hand, and name any text in it that did not come from the user's material.
 
 ## Scene
 
@@ -39,6 +39,29 @@ s += note(290, "The cost starts with the wait")
 draw("<output-folder>/delay", 330, s)
 ```
 
+## Charts
+
+A chart (line, bars, points on two axes) is drawn by [Observable Plot](https://observablehq.com/plot/) inside the same scene. The data can come in any form (CSV, spreadsheet, numbers in the text): put it in the scene as a list of dicts.
+
+```python
+week = [{"label": "Meetings", "hours": 16}, {"label": "Reviews", "hours": 5}]
+s = title("Where the week goes")
+s += plot(50, 150, 900, 140, """{
+  marginLeft: 180, marginRight: 60,
+  x: {axis: null}, y: {domain: data.map(d => d.label), axis: null, padding: 0.4},
+  marks: [Plot.barX(data, {x: "hours", y: "label", rx: T.radius, fill: T.ink}),
+          Plot.text(data, {...T.text, x: 0, y: "label", text: "label", dx: -24, textAnchor: "end"}),
+          Plot.text(data, {...T.label, x: "hours", y: "label", text: "hours", dx: 16, textAnchor: "start"})]}""",
+          week)
+draw("<output-folder>/week", 330, s)
+```
+
+- `plot(x, y, w, h, options, data)` puts the chart in that region of the canvas. Keep the region inside the margins: axis labels go to its edges.
+- `options` is a JavaScript object for `Plot.plot()`. In it, `data` is the data, and `T` is `plot_theme()`: the one theme of every chart, from the tokens of `DESIGN.md`. Do not set colours, fonts or line widths by hand: spread `T.dataLine` into data lines, `T.text` into texts, `T.label` and `T.accentLabel` into direct labels, `T.arrow` into arrows, and use `T.ink`, `T.accent` and `T.scale` as colours.
+- No legend, title or caption from Plot: put labels next to the data, and the title with `title()`.
+
+**When the chart libraries do not load** (no network, CDN down), `draw()` stops with "chart not drawn: d3 or Plot did not load from the CDN". Then draw the chart by hand with the kit (`bar`, `curve`, `dot`, `arrow`, `text`), with the same rules, and tell the user that the chart was drawn by hand because Plot did not load.
+
 ## Base values
 
-The colours and fonts in `image_kit.py` are the eis-ds v0.8.0 tokens. When eis-ds changes, update them from its [token file](https://diegoeis.github.io/eis-ds/src/shared/css/tokens.css). When the guide does not answer a visual question, the [eis-ds visual guidance](https://github.com/diegoeis/eis-ds/blob/main/docs/visual-guidance/visual-guidance.md) does.
+The tokens in `DESIGN.md` follow eis-ds v0.8.0. `DESIGN.md` is the only source of values for this skill: nothing reads eis-ds when it runs. When eis-ds changes, update `DESIGN.md` by hand from its [token file](https://diegoeis.github.io/eis-ds/src/shared/css/tokens.css) and check it with `npx @google/design.md lint DESIGN.md`. When `DESIGN.md` does not answer a visual question, the [eis-ds visual guidance](https://github.com/diegoeis/eis-ds/blob/main/docs/visual-guidance/visual-guidance.md) does.

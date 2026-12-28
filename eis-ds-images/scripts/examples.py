@@ -33,19 +33,39 @@ s += arrow(456, 250, 544, 250)
 draw(OUT / "comparison", 500, s)
 
 # Behaviour over time: no numbers, the accent on the stretch that matters.
+# Charts are drawn by Observable Plot with the theme T (see plot() in image_kit.py).
+rise = [{"x": x, "y": 0.03 + 0.74 * (1 - (1 - x / 52) ** 3)} for x in range(1, 53, 2)]
 s = title("Learning reaches a plateau")
-s += arrow(70, 450, 70, 150) + arrow(70, 450, 940, 450)
-s += text(86, 160, "skill", 14, MUTED, mono=True) + text(940, 480, "practice", 14, MUTED, "end", mono=True)
-s += curve("M74 440C180 300 300 220 520 220") + curve("M520 220H900", accent=True) + dot(520, 220)
-s += text(520, 196, "the same practice stops working", 15, ACCENT_TEXT, mono=True)
+s += plot(0, 140, 1000, 340, """{
+  marginLeft: 70, marginRight: 60, marginTop: 10, marginBottom: 30,
+  x: {domain: [0, 100], axis: null}, y: {domain: [0, 1], axis: null},
+  marks: [
+    Plot.arrow([{x1: 0, y1: 0, x2: 0, y2: 1}, {x1: 0, y1: 0, x2: 100, y2: 0}],
+               {...T.arrow, x1: "x1", y1: "y1", x2: "x2", y2: "y2"}),
+    Plot.text(["skill"], {...T.axisLabel, x: 0, y: 1, dx: 16, dy: 5, textAnchor: "start"}),
+    Plot.text(["practice"], {...T.axisLabel, x: 100, y: 0, dy: 25, textAnchor: "end"}),
+    Plot.line(data, {...T.dataLine, x: "x", y: "y", curve: "monotone-x"}),
+    Plot.line([[52, 0.77], [95, 0.77]], {...T.dataLine, stroke: T.accent}),
+    Plot.dot([[52, 0.77]], {r: 6.75, fill: T.accent}),
+    Plot.text(["the same practice stops working"],
+              {...T.accentLabel, x: 52, y: 0.77, dy: -24, textAnchor: "start", lineAnchor: "bottom"})
+  ]}""", rise)
 draw(OUT / "line-chart", 520, s)
 
 # Quantities: bars from a common zero, labels next to the data.
 s = title("Where the week goes") + subtitle("hours per week, fictional data")
-for i, (label, hours) in enumerate((("Meetings", 16), ("Messages", 11), ("Planned work", 8), ("Reviews", 5))):
-    y, main = 170 + i * 62, label == "Planned work"
-    s += text(230, y + 25, label, 20, INK, "end") + bar(254, y, hours * 38, 36, ACCENT if main else INK)
-    s += text(254 + hours * 38 + 16, y + 24, str(hours), 18, MUTED, mono=True)
+week = [{"label": "Meetings", "hours": 16}, {"label": "Messages", "hours": 11},
+        {"label": "Planned work", "hours": 8}, {"label": "Reviews", "hours": 5}]
+s += plot(0, 157, 1000, 248, """{
+  marginLeft: 254, marginRight: 62, marginTop: 0, marginBottom: 0,
+  x: {domain: [0, 18], axis: null},
+  y: {domain: data.map(d => d.label), axis: null, paddingInner: 0.42, paddingOuter: 0.21},
+  marks: [
+    Plot.barX(data, {x: "hours", y: "label", rx: T.radius,
+                     fill: d => d.label === "Planned work" ? T.accent : T.ink}),
+    Plot.text(data, {...T.text, x: 0, y: "label", text: "label", dx: -24, textAnchor: "end"}),
+    Plot.text(data, {...T.label, fontSize: 18, x: "hours", y: "label", text: "hours", dx: 16, textAnchor: "start"})
+  ]}""", week)
 draw(OUT / "bars", 440, s)
 
 # Cycle: a process that repeats, with a clear direction.

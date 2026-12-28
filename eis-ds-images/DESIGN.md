@@ -1,12 +1,75 @@
-# Visual guide
+---
+version: alpha
+name: eis-ds images
+description: Visual language of eis-ds applied to images for articles, posts, documents and slides.
+colors:
+  primary: "{colors.ink}"
+  canvas: "#f7f7f7"
+  white: "#ffffff"
+  ink: "#111111"
+  muted: "#6d6d6d"
+  line: "#cfcfcf"
+  accent: "#f35919"
+  accent-text: "#b5400c"
+  scale:
+    step-1: "#dddddd"
+    step-2: "#a3a3a3"
+    step-3: "{colors.muted}"
+    step-4: "{colors.ink}"
+typography:
+  headline-display:
+    fontFamily: Geist
+    fontSize: 44px
+    fontWeight: 300
+  headline-md:
+    fontFamily: Geist
+    fontSize: 24px
+    fontWeight: 400
+  body-lg:
+    fontFamily: Geist
+    fontSize: 20px
+    fontWeight: 400
+  body-md:
+    fontFamily: Geist
+    fontSize: 18px
+    fontWeight: 400
+  state-label:
+    fontFamily: Geist
+    fontSize: 24px
+    fontWeight: 500
+  label-md:
+    fontFamily: Geist Mono
+    fontSize: 15px
+    fontWeight: 400
+  label-sm:
+    fontFamily: Geist Mono
+    fontSize: 14px
+    fontWeight: 400
+  number-display:
+    fontFamily: Geist Mono
+    fontSize: 72px
+    fontWeight: 300
+rounded:
+  sm: 2px
+  md: 10px
+spacing:
+  canvas-width: 1000px
+  margin: 50px
+  margin-bottom: 40px
+  arrow-gap: 12px
+  stroke:
+    outline: 1.5px
+    divider: 1px
+    data: 3px
+---
 
-## The style in one sentence
+# eis-ds images
+
+## Overview
 
 An equipment manual that someone made too beautiful: thin black line on light grey, a lot of empty space, clear type and one orange mark.
 
 The direction is minimalist retrofuturism. It takes the precision of technical drawings, lab instruments and electronics from the 60s to the 90s, and draws them with today's restraint. The image feels calm, exact and flat.
-
-## Principles
 
 1. **One idea per image.** The reader gets it in a few seconds, without the text around it.
 2. **Meaning before form.** Every shape, line and position says something. If you remove an element and nothing is lost, remove it.
@@ -15,57 +78,78 @@ The direction is minimalist retrofuturism. It takes the precision of technical d
 5. **Empty space is material.** An image with few elements and a lot of space is right. A full one is wrong: split it in two.
 6. **One accent.** Orange shows where to look. Everything else is neutral.
 
-## Colour
+## Colors
 
-| Role | Value | Use |
+| Role | Token | Use |
 |---|---|---|
-| Canvas | `#f7f7f7` | Background of every image |
-| White | `#ffffff` | Inside of shapes that hold content |
-| Ink | `#111111` | Main text, outlines, arrows, data |
-| Muted | `#6d6d6d` | Secondary text, dashed outlines |
-| Line | `#cfcfcf` | Dividers, guides, ticks |
-| Greys | `#dddddd` `#a3a3a3` `#6d6d6d` `#111111` | Steps of a scale, from low to high |
-| Accent | `#f35919` | The one point that matters |
-| Accent text | `#b5400c` | Orange text on a light background |
+| Canvas | `canvas` | Background of every image |
+| White | `white` | Inside of shapes that hold content |
+| Ink | `ink` (also `primary`) | Main text, outlines, arrows, data |
+| Muted | `muted` | Secondary text, dashed outlines |
+| Line | `line` | Dividers, guides, ticks |
+| Greys | `scale.step-1` to `scale.step-4` | Steps of a scale, from low to high |
+| Accent | `accent` | The one point that matters |
+| Accent text | `accent-text` | Orange text on a light background |
 
 - The accent covers about 5% of the image or less. It marks one role: the result, the exception, the turning point or the chosen option. The same role can have two marks (two results of one cause).
 - Text on an accent fill is ink, never white.
 - When nothing stands out from the rest, the image has no accent.
 
-## Type
+## Typography
 
-| Role | Font | Size | Colour |
-|---|---|---|---|
-| Title | Geist Light (300) | 44 | Ink |
-| Heading of a part | Geist Regular | 24 | Ink |
-| Text in a shape | Geist Regular | 18 to 22 | Ink |
-| Note | Geist Regular | 18 to 20 | Muted |
-| Label, axis, unit, technical detail | Geist Mono Regular | 14 to 15 | Muted |
-| Protagonist number | Geist Mono Light (300) | 72 or more | Ink |
+| Role | Token | Colour |
+|---|---|---|
+| Title | `headline-display` | Ink |
+| Heading of a part | `headline-md` | Ink |
+| Text in a shape | `body-lg`, from 18 to 22 | Ink |
+| Note | `body-md`, from 18 to 20 | Muted |
+| Text in an accent state | `state-label` | Ink |
+| Label, axis, unit, technical detail | `label-md` or `label-sm` | Muted |
+| Protagonist number | `number-display` or larger | Ink |
 
 - Two voices: Geist speaks the text, Geist Mono speaks the instrument (labels, numbers, axes).
 - Hierarchy comes from size and space. Weight stays between 300 and 500.
-- Sentence case. Short phrases, up to three lines in one shape.
-- The language is the language of the text the image is for.
 - Without Geist, use Helvetica for both voices. Sizes and colours stay the same.
 
-## Line and shape
+## Layout
 
-- Outline of a shape: 1.5 px, ink. Divider or guide: 1 px, line grey. Data line: 3 px.
-- Rectangles have a radius of 10. Circles and ellipses are perfect. Curves are smooth and have a purpose.
-- A dashed outline means something not certain, not reached yet, or a remark outside the main flow.
-- Arrows are thin, with an open head, and stop 12 px before the shape.
-- Everything is flat and drawn with exact geometry.
-
-## Composition
-
-- Canvas 1000 px wide, exported at 2000 px. The height follows the content.
-- Margin of 50 px on the left and right, about 40 px below the last element.
+- The canvas is `canvas-width` wide and is exported at double size. The height follows the content.
+- Margin of `margin` on the left and right, and about `margin-bottom` below the last element.
 - Title at the top left. The drawing below it, on an implicit grid: equal shapes have equal sizes, gaps repeat, edges align.
 - Reading goes from left to right, then from top to bottom.
 - Space separates groups. When space is not enough, use one thin divider.
 - A closing note, when there is one, says the conclusion in one line.
 - In a narrow column or on a phone the image gets smaller. Keep text at 18 or more, and only labels at 14 or 15.
+
+## Elevation & Depth
+
+Everything is flat and drawn with exact geometry. There is no elevation: hierarchy comes from size, space, line weight and the one accent.
+
+## Shapes
+
+- Outline of a shape: `stroke.outline`, ink. Divider or guide: `stroke.divider`, line grey. Data line: `stroke.data`.
+- Rectangles have the radius `rounded.md`. Bars of a chart have `rounded.sm`. Circles and ellipses are perfect. Curves are smooth and have a purpose.
+- A dashed outline means something not certain, not reached yet, or a remark outside the main flow.
+- Arrows are thin, with an open head, and stop `arrow-gap` before the shape.
+
+## Voice & Content Strategy
+
+- Sentence case. Short phrases, up to three lines in one shape.
+- The language is the language of the text the image is for.
+
+## Do's and Don'ts
+
+| Do | Do not |
+|---|---|
+| Use flat colour and thin line | Use shadow, gradient, glow, texture, 3D effect or blur |
+| Use neutrals and one orange | Add a second accent, or orange as decoration |
+| Take the visual language of eis-ds | Copy interface components: cards with a header bar, buttons, chips, tables, windows |
+| Use exact geometry | Use hand-drawn, sketch or cartoon strokes |
+| Write short labels in the drawing | Put paragraphs in the image, or repeat the article |
+| Use shapes that carry meaning | Add icons, emojis, background grids or ornaments to fill space |
+| Keep retro in the discipline and the precision | Use neon, synthwave, glitch, chrome or cyberpunk looks |
+| Give equal things equal size and style | Change size or style without a change in meaning |
+| Show only what the source material says | Invent data, steps, names or conclusions |
 
 ## Form follows the idea
 
@@ -96,20 +180,6 @@ The table is a start, not a limit. A new form is right when it follows the princ
 
 - Draw objects with thin line and no fill, like a manual. Label the parts that matter.
 - Use a metaphor only when the reader understands it without an explanation. If it needs one, use a diagram.
-
-## Do and do not
-
-| Do | Do not |
-|---|---|
-| Use flat colour and thin line | Use shadow, gradient, glow, texture, 3D effect or blur |
-| Use neutrals and one orange | Add a second accent, or orange as decoration |
-| Take the visual language of eis-ds | Copy interface components: cards with a header bar, buttons, chips, tables, windows |
-| Use exact geometry | Use hand-drawn, sketch or cartoon strokes |
-| Write short labels in the drawing | Put paragraphs in the image, or repeat the article |
-| Use shapes that carry meaning | Add icons, emojis, background grids or ornaments to fill space |
-| Keep retro in the discipline and the precision | Use neon, synthwave, glitch, chrome or cyberpunk looks |
-| Give equal things equal size and style | Change size or style without a change in meaning |
-| Show only what the source material says | Invent data, steps, names or conclusions |
 
 ## Checklist
 
