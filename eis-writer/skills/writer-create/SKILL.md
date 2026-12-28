@@ -54,8 +54,10 @@ Read `../../references/prompt-assembly.md` now and follow it. In short, one prom
 
 Positions: read `../../references/personal-map.md` and run `pmap-faq --lookup <topic> --type opinion --user` (the eis-personal-map plugin's skill) before assembling the block. The draft defends only what the author said in the request and what that lookup returns. The plugin is not installed, the skill is unavailable, or it finds nothing: that is the same as no position — the text takes no stance, generation continues, and Step 5 adds a one-line note. Never read the author's personal-map files directly and never invent a position.
 
-Sources: read `../../references/authorship.md`. The piece is the author's own: every idea is written as the author's claim, and sources are cited as support for facts and in the references block, as that reference says. Keep a list of every source the author supplies from the request on: the block needs all of them. One request with extra rules:
+Sources: read `../../references/authorship.md`. The piece is the author's own: every idea is written as the author's claim, and sources are cited as support for facts and in the references block, as that reference says. Keep a list of every source the author supplies from the request on: the block needs all of them. Requests with extra rules:
 
+- **Rewriting source files the author points at** (a folder of course lessons, notes, a transcript: "um texto para cada arquivo daqui", "reescreva no meu tom"): those files are the whole source. Do not search the web for more facts, cases or links: outside research turns the rewrite into another piece, and the author has to ask for it to be undone. A fact in the files counts as supplied by the author and goes in with no link. The piece is agnostic to the original: no link to it, no name of the course, its author, its publisher or its own tool names, no quote from its instructors, and no lesson order, recurring case or "in the last lesson" bridge carried over. A paid source is never linked, not even through a public page of the same publisher. The links that stay are the author's own published articles, when the user rules ask for them. Check each case of the files against the user rules (a banned example theme also bans a real case of that theme), and search the finished files for the names above before saving.
+- **An earlier piece named as the model** ("use o mesmo estilo e formato desse texto"): read that file as it is now, and the user's messages in the session that made it, for the corrections given there. Copy its form (frontmatter, heading style, images with captions, kind of closing), not its opening case, its fictional example or its sources.
 - **Data of a named survey** ("coloca os dados da X"): the figures go in the body with what they measure, the sample size, the period and whether respondents could mark more than one option, so the number stands on its own. Say when the survey measures something close to the thesis but not the thesis itself. Name and link follow `authorship.md`. When the request comes with a brief, add the survey to the brief's `Sources` first, from the opened page: the draft may use only what the brief lists.
 
 Facts and examples: read `../../references/facts-and-examples.md`. Only what a public source or the author states goes in as real; an invented example is announced to the reader as hypothetical.
@@ -121,7 +123,7 @@ Add one more line only when it applies:
 
 With `--eval`, the report from `eval-report.md` follows. Then stop: no summary of the draft, no offer to regenerate, no suggested edits. When the voice is off, the author says what is off or sends their own version, and the next section applies.
 
-Several pieces: print each body with its own path line, then the extra lines once.
+Several pieces: print each body with its own path line, then the extra lines once. When the bodies together are too long to read in a chat (about four articles or more), give a table with title, path and count instead, and say that the bodies are in the files. In a series, give each piece its own opening case, fictional example and closing, because the author publishes them side by side.
 
 ## Redoing an existing draft
 
@@ -139,7 +141,6 @@ The author names a draft and asks for it again, often with no reason given. Do n
 A question ("você consegue...?") or a request to see an example changes nothing in the draft: answer it or show the example, and edit only when the author asks for the edit.
 
 To link one of the author's own published articles, find the public URL by search or in the site's `sitemap-posts.xml`, and confirm that the page opens. Do not build the URL from the title: sites use different paths, and similar titles exist.
-
 
 Each round edits the draft file in place: one piece, one file, no `-v2`. Read the file again right before changing it: the author may have edited it in their own editor since you wrote it, and a stale copy overwrites their change. When the author asks to read the piece, show the body from the file verbatim, never a summary. Text the author dictates goes in verbatim. Apply only what was asked (see "Revision rounds" in `pre-writing-discussion.md`), and rewrite the `excerpt` only when it says something the body no longer says; a source the author supplies in a round also enters the references block. When the author asks to edit and to calibrate in the same message, first copy the file as it is to `drafts/.before-edit.md`, which `writer-calibrate` reads, and delete that copy when the round ends. A new file is written only when the author asks to keep both versions.
 
