@@ -190,4 +190,4 @@ The table is a start, not a limit. A new form is right when it follows the princ
 - [ ] Texts are short, correct, readable and inside their shapes.
 - [ ] Margins and gaps are even. Nothing touches, overlaps or is cut.
 - [ ] There is empty space around the drawing.
-- [ ] It looks like the same family as the images of `scripts/examples.py`.
+- [ ] It looks like the same family as the images of `examples/`.
