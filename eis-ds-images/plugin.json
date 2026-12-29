@@ -1,0 +1,18 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/plugin.schema.json",
+  "name": "eis-ds-images",
+  "version": "0.1.0",
+  "description": "Images for articles, posts, documents and slides in two styles: eis-ds-images draws diagrams, charts and concept drawings in the visual style of eis-ds; eis-retro-images draws abstract retrofuturist, dreamlike covers and posters in code.",
+  "author": {
+    "name": "Diego Eis"
+  },
+  "keywords": [
+    "images",
+    "diagrams",
+    "charts",
+    "illustration",
+    "covers",
+    "retrofuturism"
+  ],
+  "repository": "https://github.com/diegoeis/skills"
+}

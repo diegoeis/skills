@@ -58,3 +58,20 @@ for k, pair in (("T", "LR"), ("L", "TR"), ("R", "TL")):
 - Change the tokens, not the scene: copy the current `scripts/` and `DESIGN.md` of the skill into one temporary folder in the same run, swap the hex values in the copied front matter, and run the scene against the copied kit (the kit reads `../DESIGN.md` next to itself). This also themes Plot charts, because `plot_theme()` reads the same tokens. A regex over the scene string misses the Plot theme.
 - Swap each token by its name, not by its hex value: in the dark theme some tokens share a value (`line` and `scale.step-1`, `accent` and `accent-text`).
 - Text on an accent fill stays dark (`on-accent`, `#111111`) in both themes.
+
+## Signature on finished images
+
+To add a signature to images that are already approved, edit their SVG files. Do not draw the scenes again: it is slower and can change the content.
+
+1. Import the current kit. Remove the `<style>` with the font import from each SVG, and add the signature before `</svg>`, with the values that `_frame()` uses:
+
+```python
+import image_kit as K
+sig = K.text(K.WIDTH - K.MARGIN, K.HEIGHT - K.MARGIN_BOTTOM, "<signature>",
+             K.font("label-sm")[0], K.MUTED, "end", mono=True)
+svg = svg.replace("</svg>", f'<g data-sig="1">{sig}</g></svg>')
+```
+
+2. Load it in Chrome with `K._page(svg)` and compare the box of the signature with the box of each element of `g[data-scene]`, with about 14 px free. When one touches, scale only that group, with its top fixed, until it ends at `K.HEIGHT - 2 * K.MARGIN_BOTTOM`. A scale near 0.88 was enough for full bodies and stays readable; below about 0.85, draw the scene again with `signature=`.
+3. Render the PNG at `--force-device-scale-factor=2` and save the SVG with `K._embed_fonts()`. With several Chrome processes at the same time, give each one its own `--user-data-dir`.
+4. Write to a temporary folder, look at the contact sheet, and only then replace the files. Upload the images again where a hosted copy is in use: the old URL keeps the old image.
